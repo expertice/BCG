@@ -1,0 +1,68 @@
+name: Check published game pages
+
+on:
+  workflow_dispatch:
+  deployment_status:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-pages.yml']
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'github-pages')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Follow the published portal links
+        shell: python
+        run: |
+          from html.parser import HTMLParser
+          from time import sleep
+          from urllib.parse import urljoin, urlsplit
+          from urllib.request import urlopen
+
+          home = 'https://expertice.github.io/BCG/'
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links, self.images, self.ids = [], [], set()
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == 'a' and 'href' in attrs:
+                      self.links.append(attrs['href'])
+                  if tag == 'img' and 'src' in attrs:
+                      self.images.append(attrs['src'])
+                  self.ids.add(attrs.get('id'))
+
+          def get(url):
+              if not url.startswith(home):
+                  raise ValueError(f'Unexpected project address: {url}')
+              for attempt in range(5):
+                  try:
+                      with urlopen(url, timeout=10) as response:
+                          print(response.status, url, flush=True)
+                          return response.read()
+                  except OSError:
+                      if attempt == 4:
+                          raise
+                      sleep(4)
+
+          def read_page(url):
+              p = Page()
+              p.feed(get(url).decode('utf-8'))
+              return p
+
+          portal = read_page(home)
+          trials = [urljoin(home, h) for h in portal.links if urlsplit(h).path.startswith('probes/')]
+          assert trials and urljoin(home, 'probes/forest-trail/index.html') in trials
+          for image in portal.images:
+              assert get(urljoin(home, image))
+          for url in dict.fromkeys(trials):
+              trial = read_page(url)
+              assert any(urljoin(url, h) in (home, urljoin(home, 'index.html')) for h in trial.links)
+              if url.endswith('/forest-trail/index.html'):
+                  assert {'world', 'bag', 'story'} <= trial.ids
