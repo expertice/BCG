@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const file=await readFile('probes/world/index.html');
-const server=createServer((req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end(file)});
+const forest=await readFile('probes/forest-trail/index.html');
+const server=createServer((req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end(req.url.startsWith('/forest/')?forest:file)});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
 const profile=await mkdtemp(join(tmpdir(),'bcg-world-'));
@@ -43,5 +44,42 @@ try{
  assert.deepEqual(await js('state.links'),[]);assert.ok(await js("(()=>{testing=false;const freshLock=!allowed(DB[534].actions[0])&&!allowed(DB[534].actions[1]);addLoot(state,22);const found=allowed(DB[534].actions[0]);testing=true;return freshLock&&found})()"));
  await hit('openDir');await hit('resume');assert.equal(await js('state.id'),86);
  await loadPage('?p=617&canvas=1');assert.ok(await js('state.id===617&&!renderer'));await hit('strip');assert.match(await js("document.getElementById('choices').textContent"),/Принцесса спасена/);
+ // Migrate an existing campaign without granting a route to unseen cells or the inspector.
+ await js(`localStorage.setItem(runKey,JSON.stringify({id:86,pos:[1,2],vis:[1,86],links:[[1,86]],water:1,hp:13,end:'',items:['Оберег'],claimed:[528],explored:{'f.fork':['1,2','2,2'],'f.tracks':['1,2']}}))`);
+ await loadPage();
+ assert.ok(await js("hasShadow(state)&&testerShadow.slots===0&&!state.items.includes(testerShadow.name)"));
+ await hit('map');await until(()=>js("atlasHits.some(h=>h[4]==='f.fork')"));
+ const mark=await js("atlasHits.find(h=>h[4]==='f.fork').slice(0,2)");await tap(...mark);
+ await until(()=>js("document.getElementById('shadowTravel').open"));
+ assert.deepEqual(await js("Array.from(document.getElementById('shadowDest').options,o=>+o.value)"),[1]);
+ await js("document.querySelector('#shadowFloor [data-cell=\"2,2\"]').dispatchEvent(new MouseEvent('click'))");await hit('shadowGo');
+ assert.deepEqual(await js('[state.id,state.pos,state.hp,state.water,state.items,state.claimed,state.links,testing,onMap]'),[1,[2,2],13,1,['Оберег'],[528],[[1,86]],false,false]);
+ assert.equal(await js("canShadowReturn(617,'1,2')||canShadowReturn(1,'5,5')"),false);
+ await js("enter(DB[1].actions.find(a=>a[0]===110));recenter()");assert.deepEqual(await js('state.links'),[[1,86],[1,110]]);
+ await hit('bag');assert.match(await js("document.querySelector('.shadow-item').textContent"),/0 ячеек/);
+ await hit('shadowOpen');assert.deepEqual(await js("Array.from(document.getElementById('shadowDest').options,o=>+o.value)"),[110,86,1]);await hit('shadowClose');
+ await loadPage('?p=65');await hit('strip');await js("Array.from(document.querySelectorAll('#choices button')).find(b=>b.textContent.includes('Не успеть победить')).click()");assert.equal(await js('state.id'),468);
+ await loadPage('?p=328');await js('enter(DB[328].actions.find(a=>a[0]===248));recenter()');assert.deepEqual(await js('[state.id,state.links]'),[505,[[328,505]]]);
+ await loadPage('?p=54');await hit('bag');await js("Array.from(document.querySelectorAll('#bagActs button')).find(b=>b.textContent.includes('победить в бою')).click()");assert.equal(await js('state.id'),189);
+ await loadPage('?p=582');await js("enter(DB[582].actions.find(a=>a[0]===174))");assert.ok(await js("state.id===582&&!state.end&&document.getElementById('reader').open"));
+ await loadPage('?p=534');await js("enter(DB[534].actions.find(a=>a[0]===603));recenter()");assert.equal(await js('state.id'),603);
+ await hit('bag');await hit('shadowOpen');await js("const sel=document.getElementById('shadowDest');sel.value='534';sel.onchange()");await hit('shadowGo');assert.deepEqual(await js('[testing,state.id]'),[true,534]);
+ assert.equal(await js('JSON.parse(localStorage.getItem(runKey)).id'),110);
+
+ // Exercise lethal dice, a previous zero-HP save, and teleport-free trail drawing in the forest.
+ const oldSpider={id:54,pos:[-7,-7],visited:[1,86,263,54],seen:['-7,-7'],clue:false,hp:2,water:1,oak:{tested:true,enemy:8,round:0,loot:['diamond']}};
+ async function loadForest(search){
+   await cmd('Page.navigate',{url:base+'forest/'+search});
+   await until(async()=>{if(errors.length)throw Error(errors.join('\n'));return js("location.pathname==='/forest/'&&location.search==="+JSON.stringify(search)+"&&document.readyState==='complete'&&typeof state!=='undefined'&&typeof castCameras!=='undefined'")});
+ }
+ await js("localStorage.setItem('blackcastle.forest.mechanics.1',"+JSON.stringify(JSON.stringify(oldSpider))+")");
+ await loadForest('?run=1');
+ await js("markFight(state);let turn=0;spiderRound(state,()=>turn++?[1,1]:[6,6]);save();panel()");
+ assert.deepEqual(await js('[state.hp,state.id,state.oak.enemy,state.oak.loot]'),[1,189,0,['diamond']]);
+ await hit('castBag');await hit('shadowOpen');await js("const dest=document.getElementById('shadowDest');dest.value='54';dest.onchange()");await hit('shadowGo');
+ assert.deepEqual(await js('[state.id,state.hp,state.water,state.oak.loot,state.oak.enemy]'),[54,1,1,['diamond'],8]);
+ assert.deepEqual(await js('state.links'),[[1,86],[86,263],[263,54],[54,189]]);
+ await loadForest('?run=2');assert.ok(await js('state.id===54&&state.hp===1&&hasShadow(state)'));
+ assert.equal(await js("(()=>{const s=JSON.parse(localStorage.getItem(slot));s.hp=0;delete s.relics;localStorage.setItem(slot,JSON.stringify(s));const fixed=restore();return fixed.id===189&&fixed.hp===1&&hasShadow(fixed)})()"),true);
  assert.deepEqual(errors,[]);console.log('PASS mobile 390×844, touch pan, pinch on both views, reader, island swipe, isolated inspector, route history, all paragraphs and approach points:',qa);
 }finally{sock?.close();chrome.kill();server.close()}

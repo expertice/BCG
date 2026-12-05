@@ -5,7 +5,7 @@ on:
   deployment_status:
   push:
     branches: [main]
-    paths: ['.github/workflows/check-pages.yml', 'probes/world/index.html', 'tests/world-mobile.mjs']
+    paths: ['.github/workflows/check-pages.yml', 'probes/world/index.html', 'probes/forest-trail/index.html', 'tests/world-mobile.mjs']
 
 permissions: {}
 

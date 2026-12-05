@@ -108,11 +108,16 @@ html[data-ui],html[data-ui] body{height:100%;margin:0;overflow:hidden;overscroll
 @media(prefers-reduced-motion:reduce){[data-approved] #castStrip{transition:none}}
 
 
+
+.shadow-item{margin:12px 0 17px;padding:12px 14px;border:1px solid #718478;border-radius:12px;background:#293b33;color:#f1e9d8}.shadow-item strong,#shadowTitle{font:600 19px Georgia,serif}.shadow-item small{display:block;color:#d9cbab;margin-top:3px}.shadow-item p{font-size:14px;line-height:1.45;margin:8px 0 12px}.shadow-item button,#shadowGo{border:1px solid #c8b388;border-radius:9px;min-height:44px;background:#dbc49a;color:#24342d;font-weight:600;padding:7px 14px}
+#shadowTravel{box-sizing:border-box;padding:0;width:min(460px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:#202f2b;color:#f2ecdc;border:1px solid #7c8573;border-radius:16px;box-shadow:0 12px 52px #101e17a1}
+#shadowTravel::backdrop{background:#0b1412b3}.shadow-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#23332d;border-bottom:1px solid #58665b;z-index:1}.shadow-head button{min-width:44px;min-height:44px;background:transparent;color:inherit;border:0;font-size:23px}.shadow-body{padding:14px 18px 18px}.shadow-body label{display:block;font:600 13px system-ui;color:#e0d5bd}.shadow-body select{box-sizing:border-box;width:100%;margin:5px 0 14px;min-height:44px;border-radius:8px;border:1px solid #768376;background:#293c34;color:inherit;padding:5px 8px}#shadowFloor{display:block;width:100%;height:clamp(96px,23dvh,184px);margin:7px 0;border-radius:8px;background:#182820;touch-action:manipulation}#shadowFloor polygon{fill:#789778;stroke:#334a3d;stroke-width:.7;cursor:pointer}#shadowFloor polygon[aria-pressed=true]{fill:#f4cf83;stroke:#fff1c8;stroke-width:1.5}#shadowFloor polygon:focus{stroke:white;stroke-width:2;outline:0}#shadowCell{font:13px system-ui;color:#e0d5bd;margin:5px 0 12px}#shadowGo{width:100%}
 </style></head><body>
 <header><div><a class="brand home" href="../../index.html"><span class="back-home">← Все пробы</span>Подземелья Чёрного замка</a><div class="sub">Дмитрий Браславский · 1991</div></div><div class="headBtns"><button id="mode" aria-pressed="false">Карта</button><button id="bag">Рюкзак</button></div></header>
 <main><section><div class="land"><div class="playfield"><div class="mapname"><span id="viewlabel">Исследование</span><strong>Лесной тракт</strong></div><canvas id="world" tabindex="0" aria-label="Изометрический лес. Передвижение стрелками или нажатием на землю. Доступные действия также перечислены после карты."></canvas><div class="overlay"><button id="context" class="onmap" hidden></button><button id="showActions" class="onmap" hidden>Действия ↓</button></div></div><div class="hint" id="hint"></div></div><div class="legend"><i></i>Пройдено <i class="dim"></i>В поле зрения</div></section>
 <aside class="panel"><div class="row"><span class="kicker" id="folio"></span><button id="reading" class="ghost" aria-expanded="true" aria-controls="story">Свернуть текст</button></div><h1 id="title"></h1><p class="story" id="story"></p><div class="sect"><span class="kicker">Действия</span><div id="actions" class="opts"></div></div><div class="sect row"><span>Выносливость</span><span class="metric" id="strength"></span></div><div id="message" aria-live="polite" class="feedback"></div><details><summary>Как играть</summary><p>Коснитесь земли, чтобы идти. На клавиатуре используйте стрелки или WASD. Метка и строка действия ведут к одному месту. У метки подтвердите выбор. На карте можно осматривать пройденный путь.</p><p>Это проба первых развилок. Описание каждого параграфа дано в пересказе. Стартовая выносливость специально снижена, чтобы можно было испытать флягу.</p><button class="ghost" id="restart">Начать пробу заново</button></details></aside></main>
-<dialog id="inventory" class="bag" aria-labelledby="invtitle"><div class="row"><h2 id="invtitle">Рюкзак</h2><button class="ghost" id="closeBag">Закрыть</button></div><p id="purse"></p><p id="finds"></p><h3>Фляга с водой</h3><p id="water"></p><p id="bagStatus"></p><button class="item primary" id="drink"></button><button class="item" id="give"></button><p id="bagMsg" class="feedback" aria-live="polite"></p></dialog>
+<dialog id="inventory" class="bag" aria-labelledby="invtitle"><div class="row"><h2 id="invtitle">Рюкзак</h2><button class="ghost" id="closeBag">Закрыть</button></div><div class="shadow-item"><div><strong>Тень тестера</strong><small>Постоянный предмет · 0 ячеек</small></div><p>Возвращает в посещённую точку и защищает от поражения в бою.</p><button id="shadowOpen" type="button">Выбрать место возврата</button></div><p id="purse"></p><p id="finds"></p><h3>Фляга с водой</h3><p id="water"></p><p id="bagStatus"></p><button class="item primary" id="drink"></button><button class="item" id="give"></button><p id="bagMsg" class="feedback" aria-live="polite"></p></dialog>
+<dialog id="shadowTravel" aria-labelledby="shadowTitle"><div class="shadow-head"><strong id="shadowTitle">Возврат с тенью</strong><button type="button" id="shadowClose" aria-label="Закрыть">×</button></div><div class="shadow-body"><label for="shadowDest">Посещённый параграф</label><select id="shadowDest"></select><label for="shadowFloor">Точки, где ступал герой</label><svg id="shadowFloor" role="group" aria-label="Посещённые клетки в изометрии"></svg><div id="shadowCell" aria-live="polite"></div><button id="shadowGo" type="button">Вернуться сюда</button></div></dialog>
 <script>
 'use strict';
 const key=(u,v)=>u+','+v;
@@ -215,8 +220,111 @@ function route(tiles,start,goal,costs=null){
  const result=[];for(let k=last;k!==first;k=before.get(k))result.unshift(coords(k));
  return result;
 }
-function fresh(){return {oak:newOak(),id:1,pos:[0,1],water:2,hp:16,visited:[1],seen:new Set(),clue:false}}
+const testerShadow = Object.freeze({id:'tester-shadow',name:'Тень тестера',slots:0});
+function giveShadow(s) {
+  s.relics ??= [];
+  if (!s.relics.includes(testerShadow.id)) s.relics.push(testerShadow.id);
+  s.shadowMemory ??= {};
+  return s;
+}
+function hasShadow(s) { return s.relics?.includes(testerShadow.id) === true; }
+function markShadowPoint(s) {
+  if (!hasShadow(s)) return;
+  const entry = s.shadowMemory[s.id] ??= {cells:[]};
+  const cell = s.pos.join(',');
+  if (!entry.cells.includes(cell)) entry.cells.push(cell);
+  entry.last = cell;
+}
+function shadowDestinations(only) {
+  const visited = [...new Set(shadowVisited())].reverse();
+  return only ? visited.filter(id=>only.includes(id)) : visited;
+}
+function shadowPoints(id) {
+  const saved = state.shadowMemory[id];
+  const walkable = shadowFloorFor(id);
+  const historic = saved?.cells?.length ? saved.cells : shadowLegacyCells(id);
+  const cells = [...new Set(historic)].filter(k=>walkable.has(k));
+  return cells.length ? cells : [shadowStart(id).join(',')];
+}
+function canShadowReturn(id,cell) {
+  return hasShadow(state)&&shadowVisited().includes(id)&&shadowPoints(id).includes(cell);
+}
+function openShadowTravel(only) {
+  if (!hasShadow(state)) return;
+  const ids = shadowDestinations(only);
+  if (!ids.length) return;
+  shadowPause();
+  const el=id=>document.getElementById(id);
+  const dialog=el('shadowTravel'), select=el('shadowDest'), floor=el('shadowFloor');
+  for(const d of document.querySelectorAll('dialog[open]')) if(d!==dialog)d.close();
+  select.replaceChildren();
+  for(const id of ids) select.add(new Option('§ '+id+' · '+shadowName(id), String(id)));
+  select.value=String(ids.includes(state.id)?state.id:ids[0]);
+  let selected='';
+  function drawPoints() {
+    const id=Number(select.value), cells=shadowPoints(id);
+    const last=state.shadowMemory[id]?.last;
+    selected=cells.includes(last)?last:cells[cells.length-1];
+    const tile=k=>{const [u,v]=k.split(',').map(Number);return [(u-v)*12,(u+v)*6]};
+    const points=cells.map(tile), xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+    const x=Math.min(...xs)-16, y=Math.min(...ys)-12;
+    floor.setAttribute('viewBox',[x,y,Math.max(...xs)+16-x,Math.max(...ys)+12-y].join(' '));
+    floor.replaceChildren();
+    function pick(k) {
+      selected=k;
+      for(const node of floor.children)node.setAttribute('aria-pressed',String(node.dataset.cell===k));
+      el('shadowCell').textContent='Клетка '+k.replace(',',' · ');
+    }
+    for(const k of cells){
+      const [x,y]=tile(k),n=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      n.dataset.cell=k;n.setAttribute('points',[[x,y-6],[x+12,y],[x,y+6],[x-12,y]].map(p=>p.join(',')).join(' '));
+      n.setAttribute('role','button');n.setAttribute('aria-label','Клетка '+k);n.setAttribute('tabindex','0');
+      n.onclick=()=>pick(k);n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pick(k)}};floor.append(n);
+    }
+    pick(selected);
+  }
+  select.onchange=drawPoints;drawPoints();
+  el('shadowGo').onclick=()=>{
+    const id=Number(select.value);
+    if(!canShadowReturn(id,selected))return;
+    dialog.close();shadowReturn(id,selected.split(',').map(Number));
+  };
+  el('shadowClose').onclick=()=>dialog.close();
+  if(!dialog.open)dialog.showModal();
+}
+
+const shadowVisited=()=>state.visited;
+const shadowName=id=>chapters[id].title;
+const shadowFloorFor=id=>floors.get(chapters[id].place);
+const shadowStart=id=>places[chapters[id].place].center;
+function shadowLegacyCells(id){
+  const i=state.visited.indexOf(id);
+  const a=chapters[state.visited[i-1]]?.actions.find(a=>a.to===id);
+  return [(a?.point??(id===1?[0,1]:shadowStart(id))).join(',')];
+}
+function markFight(s){
+  if(!inSpiderScene(s)||s.oak.enemy<=0)return;
+  markShadowPoint(s);
+  const {tested,enemy,copy,round,spell,log}=s.oak;
+  s.shadowMemory[s.id].fight={tested,enemy,copy,round,spell,log};
+}
+function loadFight(s,id){
+  const previous=s.shadowMemory[id]?.fight;
+  const {luck,loot}=s.oak;
+  s.oak={...newOak(),tested:id!==54,spell:id===410?'strength':id===219?'weakness':'',...previous,luck,loot};
+}
+function shadowPause(){stopWalking();chosen=null;updateContext()}
+function shadowReturn(id,p){
+  if(!canShadowReturn(id,p.join(',')))return false;
+  markFight(state);shadowPause();
+  if(inSpiderScene({id}))loadFight(state,id);
+  state.id=id;state.pos=p;overview=false;readOpen=true;
+  observe(state);Object.assign(castCameras.scene,{dx:0,dy:0});
+  camera=frameGoal();save();panel();message('Тень вернула вас в § '+id);
+}
+function fresh(){return giveShadow({links:[],oak:newOak(),id:1,pos:[0,1],water:2,hp:16,visited:[1],seen:new Set(),clue:false})}
 function observe(s){
+ markShadowPoint(s);
  const [u,v]=s.pos;for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(a*a+b*b<=26)s.seen.add(key(u+a,v+b));
 }
 function arrive(s,p){
@@ -235,7 +343,11 @@ function enter(s,a){
 }
 const slot='blackcastle.forest.mechanics.1';
 function restore(){
- try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();delete x.trail;return {...x,oak:{...newOak(),...x.oak},seen:new Set(x.seen)}}catch{return fresh()}
+ try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();delete x.trail;
+ const s=giveShadow({...x,oak:{...newOak(),...x.oak},seen:new Set(x.seen)});
+ s.links??=s.visited.slice(1).map((id,i)=>[s.visited[i],id]);
+ if(inSpiderScene(s)&&s.hp===0){s.hp=1;s.oak.enemy=0;s.oak.log='Тень тестера отвела последний удар. Паук побеждён.';visit(s,189)}
+ return s}catch{return fresh()}
 }
 // The ladder check is resolved once. The result and every completed round travel with the save.
 function newOak(){return {luck:9,tested:false,enemy:8,copy:0,round:0,spell:'',log:'',loot:[]}}
@@ -244,7 +356,12 @@ const oakSpells={strength:'Сила',weakness:'Слабость',copy:'Копи�
 function inSpiderScene(s){return [54,558,410,219].includes(s.id)}
 function rollPair(){return [1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]}
 function sumDice(pair){return pair[0]+pair[1]}
-function visit(s,id){s.id=id;s.visited.push(id)}
+function visit(s,id){
+ markShadowPoint(s);
+ if(id===54&&!inSpiderScene(s))loadFight(s,id);
+ if(!s.links.some(([u,v])=>u===s.id&&v===id))s.links.push([s.id,id]);
+ s.id=id;s.visited.push(id);markShadowPoint(s);
+}
 function checkLadder(s,tryLuck,roll=rollPair){
  if(s.id!==54||s.oak.tested)return;
  const o=s.oak,old=o.luck;o.tested=true;
@@ -278,6 +395,7 @@ function spiderRound(s,roll=rollPair){
  if(heroAttack>enemyAttack){o.enemy=Math.max(0,o.enemy-2);outcome='Паук теряет 2 выносливости.'}
  if(heroAttack<enemyAttack){
   if(copy){o.copy=Math.max(0,o.copy-2);outcome=o.copy?'Копия теряет 2 выносливости.':'Копия исчезла. Теперь сражаетесь вы.'}
+  else if(hasShadow(s)&&s.hp<=2){s.hp=1;o.enemy=0;outcome='Тень тестера приняла смертельный удар. Ваш ответный удар победил паука.'}
   else{s.hp=Math.max(0,s.hp-2);outcome='Вы теряете 2 выносливости.'}
  }
  o.log='Раунд '+o.round+'. '+(copy?'Копия':'Герой')+' '+skills.hero+' + '+ally.join(' + ')+' = '+heroAttack+' · Паук '+skills.spider+' + '+foe.join(' + ')+' = '+enemyAttack+'. '+outcome;
@@ -292,7 +410,7 @@ function sceneButton(box,title,handler,disabled=false){
 }
 function oakPanel(box){
  const o=state.oak;
- function act(fn){return ()=>{stopWalking();chosen=null;fn();save();message('');panel()}}
+ function act(fn){return ()=>{stopWalking();chosen=null;markFight(state);fn();markFight(state);save();message('');panel()}}
  function note(text){const p=document.createElement('p');p.className='small';p.textContent=text;box.append(p)}
  if(inSpiderScene(state)){
   if(o.log)note(o.log);
@@ -493,11 +611,11 @@ const nodePaths={
  'oak|tracks':[places.oak.center,...mainRoad.slice(junctionIndex).reverse().map(s=>s.p)],
  'sign|tracks':[places.sign.center,...sidePath.slice().reverse().map(s=>s.p)]
 };
-function drawNodeRoutes(visited){
- const drawn=new Set();let previous=null;
+function drawNodeRoutes(links){
+ const drawn=new Set();
  g.beginPath();
- for(const paragraph of visited){
-  const current=chapters[paragraph].place;
+ for(const [a,b] of links){
+  const previous=chapters[a].place,current=chapters[b].place;
   if(previous&&previous!==current){
    const id=[previous,current].sort().join('|');
    if(!drawn.has(id)){
@@ -506,7 +624,7 @@ function drawNodeRoutes(visited){
     points.forEach((point,i)=>{const [x,y]=screen(point);if(i)g.lineTo(x,y);else g.moveTo(x,y)});
    }
   }
-  previous=current;
+
  }
  if(drawn.size){g.strokeStyle='#ffe18d';g.lineWidth=clamp(camera.scale*.09,1.5,4.5);g.lineCap='round';g.lineJoin='round';g.stroke()}
 }
@@ -539,7 +657,7 @@ function paint(){
    g.stroke()}
  }
  if(ever.has('tracks'))forkSurface();
- if(overview)drawNodeRoutes(state.visited);
+ if(overview)drawNodeRoutes(state.links);
  for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['oak','sign','shop'].includes(id))props.push({p:q,type:id})}
  if(ever.has('man')&&state.seen.has('-7,-1'))props.push({p:[-7,-1],type:'man'});
  const hero=inSpiderScene(state)?places.oak.center:(motion?motion.draw:state.pos);props.push({p:hero,type:'hero'});
@@ -586,7 +704,7 @@ function panel(){
  $('story').hidden=!readOpen;$('reading').textContent=readOpen?'Свернуть текст':'Прочитать текст';$('reading').setAttribute('aria-expanded',readOpen);
  $('strength').textContent=state.hp+' / 20';$('mode').textContent=overview?'К герою':'Карта';$('mode').setAttribute('aria-pressed',overview);
  $('viewlabel').textContent=overview?'Карта сектора':'Исследование';
- $('hint').textContent=overview?'Коснитесь изученного места, чтобы вспомнить, что там было.':'Нажмите на землю, чтобы идти. У метки выберите действие.';
+ $('hint').textContent=overview?'Коснитесь посещённого места, чтобы вернуться с тенью.':'Нажмите на землю, чтобы идти. У метки выберите действие.';
  canvas.setAttribute('aria-label',state.id===86?'Изометрическая развилка. На широкой дороге свежие следы копыт. Дорога поворачивает налево, а малохоженая тропа ответвляется направо.':'Изометрический лес. Можно идти стрелками или нажатием на землю. Доступные действия также перечислены после карты.');
  if(state.id===54&&state.oak.tested)$('story').textContent='Паук затянул вас на дерево. На ветвях трудно устоять. В бою каждый ваш удар слабее на единицу.';
  if(inSpiderScene(state)&&!overview)$('hint').textContent=state.hp?'Схватка у исполинского дерева. Выберите действие.':'Путешествие окончено.';
@@ -640,7 +758,8 @@ function hitCanvas(e){
  if(overview){
   if(!state.seen.has(key(...p))){message('Эта часть леса ещё скрыта.');return}
   const seenIds=[...state.visited].reverse(),id=seenIds.find(n=>dist(places[chapters[n].place].center,p)<2.1);
-  message(id?'§ '+id+' · '+chapters[id].title+'.':'Местность замечена с тропы.');return
+  if(id&&hasShadow(state)){openShadowTravel(seenIds.filter(n=>chapters[n].place===chapters[id].place));return}
+  message('Местность замечена с тропы.');return
  }
  const hit=visiblePins.find(m=>m.box&&x>=m.box[0]-3&&x<=m.box[0]+m.box[2]+3&&y>=m.box[1]-7&&y<=m.box[1]+m.box[3]+7)||visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34)||
   (m.top!==null&&y>=m.top&&y<=m.bottom&&Math.abs(m.x-x)<=Math.max(13,camera.scale*.23)));
@@ -676,7 +795,7 @@ canvas.addEventListener('click',hitCanvas);
 $('reading').onclick=()=>{readOpen=!readOpen;panel()};
 $('context').onclick=()=>{const a=nearbyAction();if(a)chooseAction(a)};
 $('showActions').onclick=()=>{const box=$('actions');box.scrollIntoView({block:'center'});box.querySelector('button:not(:disabled)')?.focus({preventScroll:true})};
-$('mode').onclick=changeView;
+$('mode').onclick=changeView;$('shadowOpen').onclick=()=>openShadowTravel();
 $('bag').onclick=()=>{stopWalking();chosen=null;updateContext();bagView();$('inventory').showModal()};
 $('closeBag').onclick=()=>$('inventory').close();
 $('drink').onclick=()=>{const result=sip(state);save();panel();bagView();$('bagMsg').textContent=result;message(result)};
