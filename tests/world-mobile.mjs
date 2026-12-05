@@ -24,7 +24,7 @@ try{
  async function js(expression){const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
  async function until(fn){for(let i=0;i<140;i++){if(await fn())return;await wait(70)}throw Error('Timed out: '+fn)}
  await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});await cmd('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
- async function loadPage(query=''){await cmd('Page.navigate',{url:base+query});await until(()=>js("typeof L!=='undefined' && !!L && document.readyState==='complete' && typeof frame==='number' && frame>0"))}
+ async function loadPage(query=''){await cmd('Page.navigate',{url:base+query});await until(async()=>{if(errors.length)throw Error(errors.join('\n'));return js("location.search==="+JSON.stringify(query)+" && document.readyState==='complete' && typeof frame==='number' && frame>0")})}
  const touch=(type,points)=>cmd('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y,id])=>({x,y,id}))});
  async function tap(x,y){await touch('touchStart',[[x,y,1]]);await touch('touchEnd',[])}
  async function hit(id){const p=await js("(()=>{const r=document.getElementById("+JSON.stringify(id)+").getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");await tap(...p)}
