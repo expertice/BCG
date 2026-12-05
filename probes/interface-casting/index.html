@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172922">
+  <title>Пять интерфейсов · Подземелья Чёрного замка</title>
+  <style>
+    :root { color-scheme:dark; --paper:#f4efdd; --muted:#c0ccbb; --gold:#efcd96; --line:#4e6354; --row:0%; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#172922; color:var(--paper); font:16px/1.5 "Segoe UI",sans-serif; }
+    main { max-width:1510px; margin:auto; padding:16px clamp(14px,4vw,70px) 48px; }
+    .back { display:inline-flex; min-height:44px; align-items:center; gap:9px; color:var(--muted); text-underline-offset:4px; }
+    header { border-top:1px solid var(--line); padding:clamp(20px,4vw,56px) 0 18px; }
+    h1 { font:normal clamp(38px,6.6vw,78px)/1.02 Georgia,serif; margin:0; letter-spacing:-.04em; }
+    header p { margin:12px 0 0; max-width:64ch; color:#d5dfd1; }
+    .tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:8px 0 17px; }
+    .tools strong { font:normal 19px Georgia,serif; color:var(--muted); }
+    .tabs { display:inline-flex; padding:3px; border:1px solid var(--line); border-radius:28px; }
+    .tabs button { font:600 14px/1 "Segoe UI",sans-serif; min-height:40px; padding:0 18px; border:0; border-radius:24px; background:transparent; color:var(--paper); cursor:pointer; }
+    .tabs button[aria-pressed=true] { color:#26382d; background:var(--gold); }
+    a:focus-visible,button:focus-visible { outline:3px solid #ffdc92; outline-offset:3px; }
+    .grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(12px,1.4vw,22px); align-items:stretch; }
+    article { scroll-margin-top:12px; min-width:0; }
+    .variant { height:100%; display:flex; flex-direction:column; color:inherit; text-decoration:none; border:1px solid var(--line); background:#20352b; border-radius:12px; overflow:hidden; }
+    .variant:hover,.variant:focus-visible,article:target .variant { border-color:var(--gold); }
+    .shot { display:block; width:100%; aspect-ratio:39/76; background:#2b4436 url('../../assets/mobile-ui-casting.webp') no-repeat; background-size:500% 200%; background-position:var(--column) var(--row); border-bottom:1px solid var(--line); }
+    .caption { flex:1; display:flex; flex-direction:column; padding:clamp(10px,1.1vw,17px); }
+    .name { display:flex; align-items:baseline; gap:8px; }
+    .number { font:600 12px/1.4 "Segoe UI",sans-serif; color:var(--gold); }
+    h2 { font:normal clamp(18px,1.65vw,27px)/1.1 Georgia,serif; letter-spacing:-.025em; margin:0; overflow-wrap:break-word; }
+    .caption p { font-size:14px; line-height:1.4; color:var(--muted); margin:9px 0 16px; }
+    .try { margin-top:auto; display:flex; justify-content:space-between; align-items:center; min-height:33px; border-top:1px solid var(--line); padding-top:6px; color:var(--gold); font-weight:600; font-size:14px; }
+    @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main{padding-top:6px}.caption p{font-size:13px}.name{gap:5px}}
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../../index.html"><span aria-hidden="true">←</span> Все пробы</a>
+    <header>
+      <h1>Пять интерфейсов</h1>
+      <p>Одна развилка лесного тракта, §86. Откройте вариант, проведите вверх или вниз для зума и коснитесь строки над иконками, чтобы прочитать параграф.</p>
+    </header>
+    <div class="tools"><strong>Вид на телефоне</strong><div class="tabs" role="group" aria-label="Что показать на снимках">
+      <button type="button" aria-pressed="true" data-row="0%">Игра</button>
+      <button type="button" aria-pressed="false" data-row="100%">Чтение</button>
+    </div></div>
+    <section class="grid" aria-label="Варианты интерфейса">
+      <article id="ui1" style="--column:0%">
+        <a class="variant" href="../forest-trail/index.html?ui=1">
+          <span class="shot" aria-hidden="true"></span>
+          <div class="caption"><div class="name"><span class="number">01</span><h2>Киноэкран</h2></div>
+          <p>Тонкая строка, как субтитр. Текст поднимается снизу на тёмной панели.</p><span class="try">Испытать <span aria-hidden="true">↗</span></span></div>
+        </a>
+      </article>
+      <article id="ui2" style="--column:25%">
+        <a class="variant" href="../forest-trail/index.html?ui=2">
+          <span class="shot" aria-hidden="true"></span>
+          <div class="caption"><div class="name"><span class="number">02</span><h2>Путевой дневник</h2></div>
+          <p>Полоса с закладкой. Параграф открывается на светлой странице по центру.</p><span class="try">Испытать <span aria-hidden="true">↗</span></span></div>
+        </a>
+      </article>
+      <article id="ui3" style="--column:50%">
+        <a class="variant" href="../forest-trail/index.html?ui=3">
+          <span class="shot" aria-hidden="true"></span>
+          <div class="caption"><div class="name"><span class="number">03</span><h2>Картограф</h2></div>
+          <p>Широкая клавиша карты, индикатор масштаба и компактное окно чтения.</p><span class="try">Испытать <span aria-hidden="true">↗</span></span></div>
+        </a>
+      </article>
+      <article id="ui4" style="--column:75%">
+        <a class="variant" href="../forest-trail/index.html?ui=4">
+          <span class="shot" aria-hidden="true"></span>
+          <div class="caption"><div class="name"><span class="number">04</span><h2>Остров</h2></div>
+          <p>Три иконки собраны в плавающий овал. По краям виден лес.</p><span class="try">Испытать <span aria-hidden="true">↗</span></span></div>
+        </a>
+      </article>
+      <article id="ui5" style="--column:100%">
+        <a class="variant" href="../forest-trail/index.html?ui=5">
+          <span class="shot" aria-hidden="true"></span>
+          <div class="caption"><div class="name"><span class="number">05</span><h2>Крупные клавиши</h2></div>
+          <p>Крупные подписанные кнопки. Параграф занимает весь экран.</p><span class="try">Испытать <span aria-hidden="true">↗</span></span></div>
+        </a>
+      </article>
+    </section>
+  </main>
+  <script>
+    const switches=document.querySelectorAll('.tabs button');
+    for(const button of switches)button.addEventListener('click',()=>{
+      document.documentElement.style.setProperty('--row',button.dataset.row);
+      for(const option of switches)option.setAttribute('aria-pressed',String(option===button));
+    });
+  </script>
+</body>
+</html>

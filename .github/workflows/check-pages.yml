@@ -66,3 +66,9 @@ jobs:
               assert any(urljoin(url, h) in (home, urljoin(home, 'index.html')) for h in trial.links)
               if url.endswith('/forest-trail/index.html'):
                   assert {'world', 'bag', 'story'} <= trial.ids
+              if url.endswith('/interface-casting/index.html'):
+                  expected = {urljoin(home, f'probes/forest-trail/index.html?ui={i}') for i in range(1, 6)}
+                  assert expected <= {urljoin(url, link) for link in trial.links}
+                  assert get(urljoin(home, 'assets/mobile-ui-casting.webp'))[8:12] == b'WEBP'
+                  for link in sorted(expected):
+                      assert b'installCastControls' in get(link)
