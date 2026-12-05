@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14271f">
+  <title>Подземелья Чёрного замка — игровые пробы</title>
+  <style>
+    :root { color-scheme: dark; --paper:#f6eedb; --muted:#c2cbb7; --line:#405445; --gold:#f3d09a; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--paper); background:#14271f; font:16px/1.5 "Segoe UI",Arial,sans-serif; }
+    main { max-width:1100px; margin:auto; padding:clamp(28px,6.6vh,74px) clamp(17px,5vw,55px) 36px; }
+    header { border-top:1px solid #9aab8f; padding-top:18px; }
+    header p { margin:0; color:var(--muted); font-size:.94rem; }
+    h1 { margin:11px 0 clamp(26px,4.7vh,46px); font:normal clamp(38px,6.4vw,82px)/1.02 Georgia,serif; letter-spacing:-.043em; text-wrap:balance; max-width:13em; }
+    h2 { font-size:1.04rem; font-weight:600; margin:0 0 11px; }
+    ul { list-style:none; margin:0; padding:0; display:grid; gap:20px; }
+    .card { position:relative; isolation:isolate; display:grid; grid-template-columns: minmax(0,1.05fr) minmax(250px,.82fr); min-height:340px; border:1px solid #586b56; border-radius:12px; overflow:hidden; background:#24372c; color:inherit; text-decoration:none; }
+    .card:focus-visible { outline:4px solid #ffdc95; outline-offset:4px; }
+    .cover { display:block; min-height:100%; width:100%; object-fit:cover; object-position:50% 62%; height:100%; }
+    .caption { align-self:center; padding:clamp(22px,3.8vw,48px); }
+    h3 { margin:0; font:normal clamp(29px,4.3vw,54px)/1.06 Georgia,serif; letter-spacing:-.03em; }
+    .caption p { color:#e4e6d7; margin:15px 0 24px; max-width:35ch; }
+    .action { display:inline-flex; gap:20px; justify-content:space-between; align-items:center; min-height:46px; padding:10px 17px; background:var(--gold); border-radius:6px; color:#203227; font-weight:650; }
+    .card:hover .action { background:#ffe3b4; }
+    @media (max-width:680px) { main { padding-top:22px; } .card { display:block; } .cover { min-height:0; height:clamp(165px,48vw,255px); } .caption { padding:19px 20px 21px; } .caption p { margin:9px 0 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>По книге-игре Дмитрия Браславского · 1991</p>
+      <h1>Подземелья Чёрного замка</h1>
+    </header>
+    <section aria-labelledby="trials">
+      <h2 id="trials">Игровые пробы</h2>
+      <ul>
+        <li><a class="card" href="probes/forest-trail/index.html">
+          <img class="cover" src="assets/forest.webp" width="764" height="508" alt="Развилка в лесу">
+          <div class="caption">
+            <h3>Лесной тракт</h3>
+            <p>Сверните на одну из двух троп, поговорите с раненым и решите, кому достанется вода. Проба механики на простых фигурах.</p>
+            <span class="action">Играть <span aria-hidden="true">→</span></span>
+          </div>
+        </a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

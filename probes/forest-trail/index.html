@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#172720"><title>Лесной тракт · Подземелья Чёрного замка</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#222e25;--paper:#f2ecdc;--green:#204d3d;--line:#c8c0ab;--gold:#e6bc71;color-scheme:light}body{margin:0;background:#111f19;color:var(--ink);font:16px/1.45 Inter,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}button:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #eead53;outline-offset:3px}button:disabled{opacity:.55;cursor:default}header{background:#15261f;color:#f8edcd;border-bottom:1px solid #385346;padding:14px max(16px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font:500 clamp(18px,2.2vw,29px)/1.12 Georgia,serif}.sub{color:#cbb991;font-size:12px}.headBtns{display:flex;gap:6px;flex-wrap:wrap}header button,.onmap{padding:9px 14px;border:1px solid #546b5a;background:#223b30;color:#f7ecd5;border-radius:6px;min-height:42px}header button[aria-pressed=true]{background:#e8c78b;color:#222f24}main{max-width:1490px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(295px,.76fr);gap:14px;align-items:start}.land{position:relative;background:#1a2c25;border:1px solid #455b4d;border-radius:10px;overflow:hidden}.land canvas{display:block;width:100%;height:clamp(410px,64vh,730px);touch-action:manipulation}.mapname{color:#f3e7c7;position:absolute;top:17px;left:18px;pointer-events:none;text-shadow:0 2px 6px #15251a}.mapname strong{display:block;font:normal clamp(22px,2.6vw,35px)/1.1 Georgia,serif}.mapname span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#d4be91;margin-bottom:4px}.overlay{position:absolute;bottom:14px;left:14px;right:14px;text-align:center;pointer-events:none}.onmap{background:#f4d18e;color:#25382b;border-color:#d1a353;box-shadow:0 4px 16px #13221a55;pointer-events:auto;font-weight:650}.hint{padding:10px 14px;border-top:1px solid #3b5144;color:#dfdeca;background:#203129;font-size:14px;min-height:41px}.panel{background:var(--paper);border:1px solid #c8beaa;border-radius:10px;padding:clamp(18px,2.2vw,34px);box-shadow:0 12px 30px #0f191740}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.kicker{color:#64573f;font-size:12px;letter-spacing:.10em;font-weight:700;text-transform:uppercase}h1{font:normal clamp(25px,3vw,39px)/1.08 Georgia,serif;margin:12px 0 15px}p{margin:0 0 12px}.story{font:18px/1.52 Georgia,serif;min-height:40px}.sect{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.small{font-size:13px;color:#535d4d}.opts{display:grid;gap:7px;margin:9px 0 0}.choice,.item,.ghost{min-height:43px;text-align:left;border:1px solid #bec3ac;background:#fffcf0;color:#25392b;border-radius:6px;padding:9px 12px}.choice:hover,.item:hover{background:#e5e9d8}.choice{display:flex;align-items:center;justify-content:space-between;gap:9px}.choice em{font-size:12px;color:#56705b;font-style:normal}.item{width:100%;margin-top:9px;background:#dce4d1;font-weight:650}.ghost{display:inline-block;background:transparent;font-size:13px;padding:4px 8px;min-height:36px}.metric{font-weight:700;font-variant-numeric:tabular-nums}.feedback{margin-top:11px;font-size:14px;color:#385743}.bag{background:#fffaf0;color:var(--ink);border:1px solid #b5ac96;border-radius:10px;padding:18px 22px;max-width:min(420px,95vw);width:100%}.bag::backdrop{background:#122219af}.bag h2{font:normal 28px Georgia,serif;margin:0}.bag h3{margin:18px 0 2px;font-size:18px}.bag p{font-size:15px}.bag .primary{background:#24503f;color:white}.bag button.item:disabled{opacity:.6}details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#415a47}details p{font-size:14px;margin:7px 0}.legend{color:#cbd6c7;text-align:center;font-size:12px;margin:9px 3px}.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;background:#ecc17a;margin:0 5px 0 12px}.legend i.dim{background:#719782}.end{padding:7px 0;color:#615945;font-size:14px}[hidden]{display:none!important}
+@media(max-width:820px){header{padding:10px 12px}.sub{display:none}header button{font-size:14px;padding:6px 9px}main{grid-template-columns:1fr;padding:9px;gap:8px}.land canvas{height:clamp(275px,43svh,440px)}.mapname{left:10px;top:9px}.mapname span{font-size:9px}.mapname strong{font-size:22px}.panel{padding:15px 17px}.story{font-size:17px}.sect{margin-top:11px;padding-top:10px}.legend{margin:4px}.overlay{bottom:8px}.hint{font-size:13px;padding:7px 10px}.brand{max-width:180px}.onmap{min-height:39px;padding:6px 12px}.headBtns{flex-wrap:nowrap}}
+header a.home{display:inline-block;color:inherit;text-decoration:none}header a.home:hover,header a.home:focus-visible{text-decoration:underline}header a.home:focus-visible{outline:2px solid #f3d09a;outline-offset:3px}header .back-home{display:block;color:#e3c592;font:12px/1.3 "Segoe UI",sans-serif;letter-spacing:0}</style></head><body>
+<header><div><a class="brand home" href="../../index.html"><span class="back-home">← Все пробы</span>Подземелья Чёрного замка</a><div class="sub">Дмитрий Браславский · 1991</div></div><div class="headBtns"><button id="mode" aria-pressed="false">Карта</button><button id="bag">Рюкзак</button></div></header>
+<main><section><div class="land"><div class="mapname"><span id="viewlabel">Исследование</span><strong>Лесной тракт</strong></div><canvas id="world" tabindex="0" aria-label="Изометрический лес. Передвижение стрелками или нажатием на землю. Доступные действия также перечислены после карты."></canvas><div class="overlay"><button id="context" class="onmap" hidden></button></div><div class="hint" id="hint"></div></div><div class="legend"><i></i>Пройдено <i class="dim"></i>В поле зрения</div></section>
+<aside class="panel"><div class="row"><span class="kicker" id="folio"></span><button id="reading" class="ghost" aria-expanded="true" aria-controls="story">Свернуть текст</button></div><h1 id="title"></h1><p class="story" id="story"></p><div class="sect"><span class="kicker">Действия</span><div id="actions" class="opts"></div></div><div class="sect row"><span>Выносливость</span><span class="metric" id="strength"></span></div><div id="message" aria-live="polite" class="feedback"></div><details><summary>Как играть</summary><p>Коснитесь земли, чтобы идти. На клавиатуре используйте стрелки или WASD. Метка и строка действия ведут к одному месту. У метки подтвердите выбор. На карте можно осматривать пройденный путь.</p><p>Это проба первых развилок. Описание каждого параграфа дано в пересказе. Стартовая выносливость специально снижена, чтобы можно было испытать флягу.</p><button class="ghost" id="restart">Начать пробу заново</button></details></aside></main>
+<dialog id="inventory" class="bag" aria-labelledby="invtitle"><div class="row"><h2 id="invtitle">Рюкзак</h2><button class="ghost" id="closeBag">Закрыть</button></div><h3>Фляга с водой</h3><p id="water"></p><p id="bagStatus"></p><button class="item primary" id="drink"></button><button class="item" id="give"></button><p id="bagMsg" class="feedback" aria-live="polite"></p></dialog>
+<script>
+'use strict';
+const key=(u,v)=>u+','+v;
+const coords=k=>k.split(',').map(Number);
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const floors=new Map();
+const places={
+ fork:{center:[0,0],ports:[[-1,0],[0,-1],[0,1]]},
+ tracks:{center:[0,-7],ports:[[0,1],[-1,0],[0,-1]]},
+ man:{center:[-7,0],ports:[[1,0],[-1,0]]},
+ birds:{center:[-14,0],ports:[[1,0],[-1,0],[0,-1]]},
+ oak:{center:[-7,-7],ports:[[1,0]]},
+ sign:{center:[0,-14],ports:[[0,1]]}
+};
+function action(title,point,to,type='road'){return {title,point,to,type}}
+const chapters={
+ 1:{place:'fork',title:'Первая развилка',text:'Под высокими деревьями светло и тихо. Слышно пение птиц. После долгой ходьбы прямая лесная дорога расходится надвое. Можно свернуть в любую сторону.',actions:[action('Свернуть налево',[-4,0],110),action('Свернуть направо',[0,-4],86)]},
+ 86:{place:'tracks',title:'Следы копыт',text:'В дорожной пыли отпечатались свежие следы всадников. Впереди ещё одна развилка. Широкая наезженная дорога уходит влево, а более узкая тропа отходит вправо.',actions:[action('На широкую дорогу',[-4,-7],263),action('На узкую тропу',[0,-11],403)]},
+ 110:{place:'man',title:'Человек у дороги',text:'У обочины лежит тяжелораненый человек. Рядом брошена сломанная сабля. Он называет себя торговцем и просит помочь, хотя его одежда и оружие вызывают сомнения.',actions:[action('Заговорить с раненым',[-7,-1],302,'talk'),action('Пройти мимо',[-11,0],234)]},
+ 302:{place:'man',title:'Просьба раненого',text:'Вы склоняетесь к раненому. Он понимает, как мало у него сил, и просит только об одном — дать ему воды из вашей фляги.',actions:[action('Дать воды',[-7,-1],11,'flask'),action('Отказать и уйти',[-11,0],234)]},
+ 11:{place:'man',title:'Две берёзы',text:'Раненый допивает воду и возвращает пустую флягу. В благодарность он рассказывает о тайнике. У следующей развилки нужно взять влево и искать на холме две берёзы.',actions:[action('Продолжить путь',[-11,0],234)]},
+ 234:{place:'birds',title:'Снова в пути',text:'За спиной остаётся место встречи. В безлюдном лесу слышно только птиц. Впереди широкая дорога забирает вправо, а слева от неё отходит тропинка.',actions:[]},
+ 263:{place:'oak',title:'Исполинское дерево',text:'У дороги возвышается дерево из нескольких сросшихся стволов. Что-то укрыто в кроне. Присмотревшись, вы различаете тонкую верёвочную лестницу.',actions:[]},
+ 403:{place:'sign',title:'Дерево с указателем',text:'К дереву на очередной развилке прибита стрелка. Надпись обещает таверну прямо по дороге. Слева отходит другой путь.',actions:[]}
+};
+for(const [id,p] of Object.entries(places)){
+ const [u,v]=p.center;const tiles=new Set();
+ const add=(a,b)=>tiles.add(key(u+a,v+b));
+ for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(Math.abs(a)+Math.abs(b)<=3)add(a,b);
+ for(const [a,b] of p.ports)for(let i=1;i<=4;i++)for(let w=-1;w<=1;w++){add(a*i-b*w,b*i+a*w)}
+ floors.set(id,tiles);
+}
+const near=(p,a)=>dist(p,a.point)<=1.05;
+const paths=new Set([...floors.values()].flatMap(x=>[...x]));
+const directions=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+function canStep(tiles,p,d){
+ const [x,y]=p,[dx,dy]=d;
+ return tiles.has(key(x+dx,y+dy))&&(!dx||!dy||(tiles.has(key(x+dx,y))&&tiles.has(key(x,y+dy))));
+}
+function route(tiles,start,goal){
+ if(!tiles.has(key(...goal)))return null;
+ const first=key(...start),last=key(...goal),queue=[start],before=new Map([[first,null]]);
+ for(let i=0;i<queue.length&&!before.has(last);i++){
+  const p=queue[i];for(const d of directions){
+   const next=[p[0]+d[0],p[1]+d[1]],k=key(...next);
+   if(!before.has(k)&&canStep(tiles,p,d)){before.set(k,key(...p));queue.push(next)}
+  }
+ }
+ if(!before.has(last))return null;
+ const result=[];for(let k=last;k!==first;k=before.get(k))result.unshift(coords(k));
+ return result;
+}
+function fresh(){return {id:1,pos:[0,1],water:2,hp:16,visited:[1],trail:[[0,1]],seen:new Set(),clue:false}}
+function observe(s){
+ const [u,v]=s.pos;for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(a*a+b*b<=26)s.seen.add(key(u+a,v+b));
+}
+function arrive(s,p){
+ s.pos=p;if(!same(s.trail[s.trail.length-1],p))s.trail.push(p);observe(s);
+}
+function sip(s){
+ if(s.water<1)return 'Фляга пуста.';
+ if(s.hp>=20)return 'Выносливость уже полная.';
+ s.water--;const gain=Math.min(2,20-s.hp);s.hp+=gain;return 'Вы выпили воды. Выносливость +'+gain+'.';
+}
+function enter(s,a){
+ if(!chapters[s.id].actions.includes(a)||!near(s.pos,a))return false;
+ if(a.type==='flask'){if(!s.water)return false;s.water=0;s.clue=true}
+ s.id=a.to;s.visited.push(a.to);observe(s);return true;
+}
+const slot='blackcastle.forest.mechanics.1';
+function restore(){
+ try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.trail)||!x.trail.length||!x.trail.every(p=>Array.isArray(p)&&p.length===2&&paths.has(key(...p)))||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();return {...x,seen:new Set(x.seen)}}catch{return fresh()}
+}
+let state=restore();observe(state);
+function save(){try{localStorage.setItem(slot,JSON.stringify({...state,seen:[...state.seen]}))}catch{}}
+
+
+const $=id=>document.getElementById(id);
+const canvas=$('world'),g=canvas.getContext('2d');
+let camera={x:0,y:0,scale:28},view={w:800,h:470},overview=false;
+const tint=(u,v)=>{const a=Math.sin(u*133.7+v*87.9+45.51)*12547;return a-Math.floor(a)};
+const proj=([u,v])=>({x:u-v,y:(u+v)/2});
+function screen(p){
+ const a=proj(p);
+ return [view.w/2+(a.x-camera.x)*camera.scale,view.h*.53+(a.y-camera.y)*camera.scale];
+}
+function unproject(x,y){
+ const a=(x-view.w/2)/camera.scale+camera.x,b=(y-view.h*.53)/camera.scale+camera.y;
+ return [Math.round(b+a/2),Math.round(b-a/2)];
+}
+function frameGoal(){
+ let list=overview?[...state.seen].map(coords):[...floors.get(chapters[state.id].place)].map(coords);
+ const points=list.map(proj),xx=points.map(a=>a.x),yy=points.map(a=>a.y);
+ const a=Math.min(...xx),b=Math.max(...xx),c=Math.min(...yy),d=Math.max(...yy);
+ return {x:(a+b)/2,y:(c+d)/2,scale:clamp(Math.min((view.w-16)/(b-a+3.3),(view.h-58)/(d-c+3.2)),8,69)};
+}
+function sizeMap(){
+ const b=canvas.getBoundingClientRect();view={w:Math.max(1,b.width),h:Math.max(1,b.height)};
+ const k=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(view.w*k);canvas.height=Math.round(view.h*k);g.setTransform(k,0,0,k,0,0);
+ camera=frameGoal();
+}
+function poly(points,fill,edge){g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=.65;g.stroke()}}
+function ellipse(x,y,rx,ry,col){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=col;g.fill()}
+function conifer(x,y,t,k,lit){
+ const h=t*(.70+k*.76),w=h*.32;
+ ellipse(x+t*.13,y+t*.07,w*1.1,t*.13,'#152c2366');
+ poly([[x-w*.1,y],[x+w*.15,y],[x+w*.15,y-h*.51],[x-w*.1,y-h*.51]],'#4b4733');
+ for(let i=0;i<2;i++){const base=y-h*(.13+i*.31),tip=base-h*(.62-i*.10),wide=w*(1-i*.20);
+ poly([[x,tip],[x-wide,base],[x,base+wide*.28]],lit?'#4c7053':'#324e40');poly([[x,tip],[x,base+wide*.28],[x+wide,base]],lit?'#335943':'#284235')}
+}
+function person(x,y,t,hero){
+ const col=hero?'#c86c48':'#9eac9a';
+ ellipse(x,y+1,t*.32,t*.15,'#15282078');
+ if(!hero){poly([[x-t*.35,y-t*.09],[x-t*.08,y-t*.24],[x+t*.34,y-t*.01],[x+t*.12,y+t*.10]],col);ellipse(x-t*.25,y-t*.14,t*.12,t*.12,'#e1bd8e');return}
+ g.beginPath();g.ellipse(x,y,t*.32,t*.16,0,0,2*Math.PI);g.lineWidth=2;g.strokeStyle='#ffcf73';g.stroke();
+ poly([[x-t*.03,y-t*.90],[x+t*.27,y-t*.07],[x-t*.26,y-t*.12]],col);
+ poly([[x-t*.03,y-t*.91],[x-t*.26,y-t*.12],[x-t*.09,y-t*.04]],'#733e34');
+ ellipse(x,y-t*.87,t*.135,t*.15,'#f1cc98');
+}
+function pin(x,y,t,a,isNear){
+ const r=clamp(t*.29,8,15),cy=y-t*.48;
+ g.strokeStyle='#b8aa76';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x,cy);g.stroke();
+ ellipse(x,cy,r+1.4,r+1.4,'#e8c581');ellipse(x,cy,r,r,isNear?'#765540':'#284b40');
+ g.fillStyle='#ffedbd';g.font='bold '+Math.round(r*1.29)+'px Segoe UI, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const glyph=a.type==='talk'?'…':a.type==='flask'?'≈':a.point[0]<places[chapters[state.id].place].center[0]?'↖':'↗';g.fillText(glyph,x,cy-.5);
+}
+function landmark(x,y,t,id){
+ if(id==='oak'){conifer(x,y,t,1.3,true)}
+ else if(id==='sign'){poly([[x-2,y],[x+2,y],[x+2,y-t*.63],[x-2,y-t*.63]],'#675a44');poly([[x-t*.25,y-t*.7],[x+t*.22,y-t*.7],[x+t*.36,y-t*.62],[x+t*.18,y-t*.51],[x-t*.25,y-t*.51]],'#c5a16b')}
+ else if(id==='tracks'){for(let i=0;i<4;i++)ellipse(x+(.12*i-.18)*t,y+(.08*i-.12)*t,t*.055,t*.03,'#806e50')}
+}
+let visiblePins=[];
+function paint(){
+ const {w,h}=view,t=camera.scale;const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b3028');bg.addColorStop(.52,'#304b3d');bg.addColorStop(1,'#172a22');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ const cells=[...state.seen].map(coords).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[0]-b[0]);
+ const local=floors.get(chapters[state.id].place),ever=new Set(state.visited.map(id=>chapters[id].place));
+ const knownRoads=new Set([...ever].flatMap(id=>[...floors.get(id)]));
+ const trees=[],props=[],marks=[];
+ for(const p of cells){
+  const [u,v]=p,[x,y]=screen(p);if(x< -2*t||x>w+2*t||y< -2*t||y>h+3*t)continue;
+  const noise=tint(u,v),road=knownRoads.has(key(u,v)),lit=local.has(key(u,v)),inView=dist(p,state.pos)<=5.1;
+  const color=road?(inView?(noise>.5?'#8f9875':'#929c78'):(noise>.5?'#637965':'#697c66')):(inView?(noise>.5?'#627c58':'#6d825d'):(noise>.5?'#435e4a':'#49624d'));
+  poly([[x,y-t*.5],[x+t,y],[x,y+t*.5],[x-t,y]],color,'#56644955');
+  if(!road&&!paths.has(key(u,v))&&noise>.31)trees.push({p,type:'tree',noise,lit:inView});
+  if(road&&noise>.28){g.fillStyle=lit?'#716f563e':'#334f4033';g.fillRect(x+t*.12,y+t*.08,Math.max(1,t*.085),1.2)}
+ }
+ for(const id of ever){
+  const place=places[id];g.strokeStyle=id===chapters[state.id].place?'#bcad85':'#89927a';g.lineWidth=t*.67;g.lineCap='round';
+  for(const [du,dv] of place.ports){g.beginPath();let drawing=false;
+   for(let j=0;j<=4;j++){const point=[place.center[0]+du*j,place.center[1]+dv*j];
+    if(!state.seen.has(key(...point))){drawing=false;continue}
+    const [x,y]=screen(point);if(drawing)g.lineTo(x,y);else g.moveTo(x,y);drawing=true}
+   g.stroke()}
+ }
+ const trail=state.trail.map(screen);if(trail.length>1){g.beginPath();trail.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#ffe18d';g.lineWidth=clamp(t*.090,1.5,4.5);g.lineCap='round';g.lineJoin='round';g.stroke()}
+ for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['tracks','oak','sign'].includes(id))props.push({p:q,type:id})}
+ if(ever.has('man')&&state.seen.has('-7,-1'))props.push({p:[-7,-1],type:'man'});
+ const hero=motion?motion.draw:state.pos;props.push({p:hero,type:'hero'});
+ if(!overview){
+  for(const a of chapters[state.id].actions)if(state.seen.has(key(...a.point))){const [x,y]=screen(a.point);marks.push({x,y,a})}
+ }
+ const things=trees.concat(props).sort((a,b)=>(a.p[0]+a.p[1])-(b.p[0]+b.p[1])||(a.type==='hero'?1:-1));
+ for(const item of things){const [x,y]=screen(item.p);if(item.type==='tree')conifer(x,y,t,item.noise,item.lit);
+ else if(item.type==='man'||item.type==='hero')person(x,y,t,item.type==='hero');
+ else landmark(x,y,t,item.type)}
+ if(target&& !overview){const [x,y]=screen(target);g.beginPath();g.ellipse(x,y,t*.32,t*.15,0,0,2*Math.PI);g.lineWidth=1.6;g.strokeStyle='#fff0c2';g.stroke()}
+ visiblePins=[];for(const m of marks){pin(m.x,m.y,t,m.a,near(state.pos,m.a));visiblePins.push({...m,cy:m.y-t*.48})}
+}
+
+
+let steps=[],motion=null,target=null,chosen=null,readOpen=true,lastTime=0;
+const held=new Set();
+function stopWalking(){steps=[];target=null;motion=null;held.clear()}
+function message(s){$('message').textContent=s}
+function nearbyAction(){
+ const options=chapters[state.id].actions;
+ if(chosen&&near(state.pos,chosen))return chosen;
+ return options.find(a=>near(state.pos,a))||null;
+}
+function updateContext(){
+ const a=nearbyAction();$('context').hidden=overview||!a||!!motion||steps.length>0;
+ if(a)$('context').textContent=a.type==='flask'&&!state.water?'Фляга пуста':a.title+'  →';
+ $('context').disabled=!!a&&a.type==='flask'&&!state.water;
+}
+function panel(){
+ const c=chapters[state.id];$('folio').textContent='Параграф '+state.id;$('title').textContent=c.title;$('story').textContent=c.text;
+ $('story').hidden=!readOpen;$('reading').textContent=readOpen?'Свернуть текст':'Прочитать текст';$('reading').setAttribute('aria-expanded',readOpen);
+ $('strength').textContent=state.hp+' / 20';$('mode').textContent=overview?'К герою':'Карта';$('mode').setAttribute('aria-pressed',overview);
+ $('viewlabel').textContent=overview?'Карта сектора':'Исследование';
+ $('hint').textContent=overview?'Коснитесь изученного места, чтобы вспомнить, что там было.':'Нажмите на землю, чтобы идти. У метки выберите действие.';
+ const box=$('actions');box.replaceChildren();
+ for(const a of c.actions){const b=document.createElement('button');b.className='choice';const n=document.createElement('span'),m=document.createElement('em');n.textContent=a.title;
+  const empty=a.type==='flask'&&!state.water;b.disabled=empty;m.textContent=empty?'Фляга пуста':near(state.pos,a)?'Выбрать →':'Подойти';b.append(n,m);b.onclick=()=>chooseAction(a);box.append(b)}
+ if(!c.actions){const p=document.createElement('p');p.className='end';p.textContent='Граница этой пробы. Здесь можно осмотреться, открыть карту или испытать другую ветку.';const b=document.createElement('button');b.className='ghost';b.textContent='Вернуться к началу пробы';b.onclick=restart;box.append(p,b)}
+ updateContext();
+}
+function requestWalk(p,action=null){
+ const walk=route(floors.get(chapters[state.id].place),state.pos,p);if(!walk){message('Эта точка вне доступной поляны. Выберите землю у тропы.');return}
+ stopWalking();chosen=action;steps=walk;target=walk.length?p:null;
+ if(action)message('Когда подойдёте, подтвердите действие «'+action.title+'».');else message('');
+ updateContext();
+}
+function commit(a){
+ if(!enter(state,a))return;
+ stopWalking();chosen=null;readOpen=true;overview=false;message(a.type==='flask'?'Фляга опустела. Герой запомнил подсказку о двух берёзах.':'');
+ save();panel();
+}
+function chooseAction(a){
+ if(a.type==='flask'&&state.water===0){message('Для раненого нужна вода. Фляга пуста.');return}
+ if(overview){overview=false;panel()}
+ if(near(state.pos,a)){commit(a);return}
+ requestWalk(a.point,a);
+}
+function advance(dt){
+ if(overview||$('inventory').open)return;
+ if(!motion&&steps.length){const next=steps.shift();motion={from:state.pos.slice(),end:next,draw:state.pos.slice(),elapsed:0,duration:dist(state.pos,next)*.16}}
+ if(motion){
+  motion.elapsed+=dt;const frac=Math.min(1,motion.elapsed/motion.duration);
+  motion.draw=motion.from.map((v,i)=>v+(motion.end[i]-v)*frac);
+  if(frac===1){const p=motion.end;motion=null;arrive(state,p);
+   if(!steps.length){target=null;save();panel()}}
+ }else if(held.size){
+  const d=heldDirection(),pos=state.pos,tiles=floors.get(chapters[state.id].place);
+  if(d&&canStep(tiles,pos,d)){steps=[[pos[0]+d[0],pos[1]+d[1]]];chosen=null}
+ }
+}
+function tick(time){
+ const dt=Math.max(0,Math.min(.06,(time-lastTime)/1000));lastTime=time;advance(dt);
+ const goal=frameGoal(),k=1-Math.exp(-dt*9);for(const n of ['x','y','scale'])camera[n]+=(goal[n]-camera[n])*k;
+ paint();requestAnimationFrame(tick);
+}
+function hitCanvas(e){
+ const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p=unproject(x,y);canvas.focus({preventScroll:true});
+ if(overview){
+  if(!state.seen.has(key(...p))){message('Эта часть леса ещё скрыта.');return}
+  const seenIds=[...state.visited].reverse(),id=seenIds.find(n=>dist(places[chapters[n].place].center,p)<2.1);
+  message(id?'§ '+id+' · '+chapters[id].title+'.':state.trail.some(q=>same(q,p))?'Здесь проходил герой.':'Местность замечена с тропы.');return
+ }
+ const hit=visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34));if(hit){chooseAction(hit.a);return}
+ requestWalk(p);
+}
+function changeView(){stopWalking();chosen=null;overview=!overview;message('');panel()}
+function bagView(){
+ $('water').textContent=state.water?'Осталось глотков — '+state.water+' из 2.':'Фляга пуста и остаётся у героя.';
+ $('bagStatus').textContent='Выносливость '+state.hp+' / 20. Один глоток возвращает до двух единиц.';
+ $('drink').textContent='Выпить самому';$('drink').disabled=state.water===0||state.hp===20;
+ $('give').hidden=state.id!==302;$('give').disabled=!state.water;
+ $('give').textContent='Дать воды раненому';$('bagMsg').textContent=state.id===302?'Раненый выпьет оставшуюся воду.':'';
+}
+function restart(){
+ stopWalking();chosen=null;overview=false;readOpen=true;state=fresh();observe(state);save();camera=frameGoal();message('Вы снова у первой развилки.');panel();
+}
+const keys={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1],KeyW:[-1,-1],KeyS:[1,1],KeyA:[-1,1],KeyD:[1,-1]};
+function heldDirection(){
+ let x=0,y=0;
+ for(const code of held){const d=keys[code];x+=d[0];y+=d[1]}
+ return x||y?[Math.sign(x),Math.sign(y)]:null;
+}
+canvas.addEventListener('keydown',e=>{if(overview||$('inventory').open)return;if(keys[e.code]){
+ e.preventDefault();if(!e.repeat&&!held.size){steps=[];target=null;chosen=null}held.add(e.code);
+ const d=heldDirection();
+ if(!motion&&!e.repeat&&d&&canStep(floors.get(chapters[state.id].place),state.pos,d))steps=[[state.pos[0]+d[0],state.pos[1]+d[1]]];
+ }else if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();const a=nearbyAction();if(a)chooseAction(a)}});
+window.addEventListener('keyup',e=>held.delete(e.code));canvas.addEventListener('blur',()=>held.clear());
+canvas.addEventListener('click',hitCanvas);
+$('reading').onclick=()=>{readOpen=!readOpen;panel()};
+$('context').onclick=()=>{const a=nearbyAction();if(a)chooseAction(a)};
+$('mode').onclick=changeView;
+$('bag').onclick=()=>{stopWalking();chosen=null;updateContext();bagView();$('inventory').showModal()};
+$('closeBag').onclick=()=>$('inventory').close();
+$('drink').onclick=()=>{const result=sip(state);save();panel();bagView();$('bagMsg').textContent=result;message(result)};
+$('give').onclick=()=>{const a=chapters[state.id].actions.find(a=>a.type==='flask');if(a&&state.water){$('inventory').close();chooseAction(a)}};
+$('restart').onclick=restart;window.addEventListener('pagehide',save);
+sizeMap();new ResizeObserver(sizeMap).observe(canvas);panel();requestAnimationFrame(tick);
+
+
+</script></body></html>
