@@ -154,7 +154,7 @@ for(const [id,p] of Object.entries(places)){
  for(const [a,b] of p.ports)for(let i=1;i<=4;i++)for(let w=-1;w<=1;w++){add(a*i-b*w,b*i+a*w)}
  floors.set(id,tiles);
 }
-// Ground-space curves, in the same tile coordinates as movement and saved trails.
+// Ground-space curves, in the same tile coordinates as movement and map routes.
 function roadCurve(start,segments){
  const points=[start];
  for(const [a,b,end] of segments){
@@ -215,12 +215,12 @@ function route(tiles,start,goal,costs=null){
  const result=[];for(let k=last;k!==first;k=before.get(k))result.unshift(coords(k));
  return result;
 }
-function fresh(){return {oak:newOak(),id:1,pos:[0,1],water:2,hp:16,visited:[1],trail:[[0,1]],seen:new Set(),clue:false}}
+function fresh(){return {oak:newOak(),id:1,pos:[0,1],water:2,hp:16,visited:[1],seen:new Set(),clue:false}}
 function observe(s){
  const [u,v]=s.pos;for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(a*a+b*b<=26)s.seen.add(key(u+a,v+b));
 }
 function arrive(s,p){
- s.pos=p;if(!same(s.trail[s.trail.length-1],p))s.trail.push(p);observe(s);
+ s.pos=p;observe(s);
 }
 function sip(s){
  if(inSpiderScene(s))return 'Во время схватки выпить воды нельзя.';
@@ -235,7 +235,7 @@ function enter(s,a){
 }
 const slot='blackcastle.forest.mechanics.1';
 function restore(){
- try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.trail)||!x.trail.length||!x.trail.every(p=>Array.isArray(p)&&p.length===2&&paths.has(key(...p)))||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();return {...x,oak:{...newOak(),...x.oak},seen:new Set(x.seen)}}catch{return fresh()}
+ try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();delete x.trail;return {...x,oak:{...newOak(),...x.oak},seen:new Set(x.seen)}}catch{return fresh()}
 }
 // The ladder check is resolved once. The result and every completed round travel with the save.
 function newOak(){return {luck:9,tested:false,enemy:8,copy:0,round:0,spell:'',log:'',loot:[]}}
@@ -486,6 +486,30 @@ function forkLabel(a,road){
 
 
 let visiblePins=[];
+// Routes follow the authored roads. Only crossing to another location adds an edge.
+const junctionIndex=mainRoad.findIndex(({p})=>dist(p,forkJunction)<.00001);
+const nodePaths={
+ 'fork|tracks':[places.fork.center,...mainRoad.slice(0,junctionIndex+1).map(s=>s.p)],
+ 'oak|tracks':[places.oak.center,...mainRoad.slice(junctionIndex).reverse().map(s=>s.p)],
+ 'sign|tracks':[places.sign.center,...sidePath.slice().reverse().map(s=>s.p)]
+};
+function drawNodeRoutes(visited){
+ const drawn=new Set();let previous=null;
+ g.beginPath();
+ for(const paragraph of visited){
+  const current=chapters[paragraph].place;
+  if(previous&&previous!==current){
+   const id=[previous,current].sort().join('|');
+   if(!drawn.has(id)){
+    drawn.add(id);
+    const points=nodePaths[id]||[places[previous].center,places[current].center];
+    points.forEach((point,i)=>{const [x,y]=screen(point);if(i)g.lineTo(x,y);else g.moveTo(x,y)});
+   }
+  }
+  previous=current;
+ }
+ if(drawn.size){g.strokeStyle='#ffe18d';g.lineWidth=clamp(camera.scale*.09,1.5,4.5);g.lineCap='round';g.lineJoin='round';g.stroke()}
+}
 function paint(){
  const {w,h}=view,t=camera.scale;const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b3028');bg.addColorStop(.52,'#304b3d');bg.addColorStop(1,'#172a22');g.fillStyle=bg;g.fillRect(0,0,w,h);
  const cells=[...state.seen].map(coords).sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[0]-b[0]);
@@ -515,7 +539,7 @@ function paint(){
    g.stroke()}
  }
  if(ever.has('tracks'))forkSurface();
- const trail=state.trail.map(screen);if(trail.length>1){g.beginPath();trail.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#ffe18d';g.lineWidth=clamp(t*.090,1.5,4.5);g.lineCap='round';g.lineJoin='round';g.stroke()}
+ if(overview)drawNodeRoutes(state.visited);
  for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['oak','sign','shop'].includes(id))props.push({p:q,type:id})}
  if(ever.has('man')&&state.seen.has('-7,-1'))props.push({p:[-7,-1],type:'man'});
  const hero=inSpiderScene(state)?places.oak.center:(motion?motion.draw:state.pos);props.push({p:hero,type:'hero'});
@@ -616,14 +640,14 @@ function hitCanvas(e){
  if(overview){
   if(!state.seen.has(key(...p))){message('Эта часть леса ещё скрыта.');return}
   const seenIds=[...state.visited].reverse(),id=seenIds.find(n=>dist(places[chapters[n].place].center,p)<2.1);
-  message(id?'§ '+id+' · '+chapters[id].title+'.':state.trail.some(q=>same(q,p))?'Здесь проходил герой.':'Местность замечена с тропы.');return
+  message(id?'§ '+id+' · '+chapters[id].title+'.':'Местность замечена с тропы.');return
  }
  const hit=visiblePins.find(m=>m.box&&x>=m.box[0]-3&&x<=m.box[0]+m.box[2]+3&&y>=m.box[1]-7&&y<=m.box[1]+m.box[3]+7)||visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34)||
   (m.top!==null&&y>=m.top&&y<=m.bottom&&Math.abs(m.x-x)<=Math.max(13,camera.scale*.23)));
  if(hit){chooseAction(hit.a);return}
  requestWalk(p);
 }
-function changeView(){stopWalking();chosen=null;overview=!overview;message('');panel()}
+function changeView(){stopWalking();chosen=null;overview=!overview;camera=frameGoal();message('');panel()}
 function bagView(){
  $('water').textContent=state.water?'Осталось глотков — '+state.water+' из 2.':'Фляга пуста и остаётся у героя.';
  $('bagStatus').textContent='Выносливость '+state.hp+' / 20. Один глоток возвращает до двух единиц.';
@@ -750,7 +774,7 @@ function installCastControls(){
  };
  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,fullState);
  new ResizeObserver(()=>{main.style.setProperty('--hud-height',$('castHUD').offsetHeight+'px')}).observe($('castHUD'));
- const tips=reader.querySelector('details p');tips.textContent+=' Свайп вверх приближает, вниз отдаляет. Можно также свести или развести два пальца. Масштаб исследования и карты запоминается отдельно.';
+ const tips=reader.querySelector('details p');tips.textContent+=' Перемещайте вид одним пальцем в любом направлении. Разведите два пальца, чтобы приблизить, или сведите, чтобы отдалить. Масштаб исследования и карты запоминается отдельно.';
  if(approvedUI)tips.textContent+=' Коснитесь строки для чтения. Проведите по ней вправо, чтобы развернуть её во всю ширину, или влево, чтобы вернуть кнопки.';
  bindCastZoom();syncCast();fullState();
 }
@@ -833,7 +857,7 @@ function bindCastZoom(){
   const p=sample(),dx=p.x-start.x,dy=p.y-start.y;
   if(fingers.size===2){dragged=true;apply(start,start.zoom*p.gap/start.gap,p)}
   else if(dragged||Math.hypot(dx,dy)>7){
-   dragged=true;apply(start,start.zoom*Math.exp(-dy/210),{x:start.x+dx,y:start.y});
+   dragged=true;apply(start,start.zoom,p);
   }
  });
  function finish(e){
@@ -842,7 +866,7 @@ function bindCastZoom(){
   if(fingers.size)start=begin(sample());else{ignoreClick=dragged;start=null}
  }
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,finish);
- canvas.addEventListener('click',e=>{if(ignoreClick){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}},true);
+ canvas.addEventListener('click',e=>{if(ignoreClick||dragged){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}},true);
  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=point(e),origin=begin(p);apply(origin,origin.zoom*Math.exp(-clamp(e.deltaY,-200,200)/350),p)},{passive:false});
  canvas.addEventListener('keydown',e=>{if(!['+','=','-','0'].includes(e.key))return;e.preventDefault();const p={x:view.w/2,y:cameraCenterY()},origin=begin(p);if(e.key==='0'){Object.assign(cameraView(),{zoom:1,dx:0,dy:0});camera=frameGoal();updateCastScale()}else apply(origin,origin.zoom*(e.key==='-'?.8:1.25),p)});
 }
