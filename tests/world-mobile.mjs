@@ -23,7 +23,7 @@ try{
  sock.addEventListener('message',e=>{const x=JSON.parse(e.data);if(x.id&&pending.has(x.id)){pending.get(x.id)(x);pending.delete(x.id)}if(x.method==='Runtime.exceptionThrown')errors.push(x.params.exceptionDetails.exception?.description||x.params.exceptionDetails.text)});
  async function cmd(method,params={}){const id=++serial;const result=new Promise(r=>pending.set(id,r));sock.send(JSON.stringify({id,method,params}));const x=await result;if(x.error)throw Error(JSON.stringify(x.error));return x.result}
  async function js(expression){const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
- async function until(fn){for(let i=0;i<140;i++){if(await fn())return;await wait(70)}throw Error('Timed out: '+fn)}
+ async function until(fn){for(let i=0;i<140;i++){if(errors.length)throw Error(errors.join('\n'));if(await fn())return;await wait(70)}throw Error('Timed out: '+fn)}
  await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});await cmd('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  async function loadPage(query=''){await cmd('Page.navigate',{url:base+query});await until(async()=>{if(errors.length)throw Error(errors.join('\n'));return js("location.search==="+JSON.stringify(query)+" && document.readyState==='complete' && typeof frame==='number' && frame>0")})}
  const touch=(type,points)=>cmd('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y,id])=>({x,y,id}))});
@@ -49,7 +49,10 @@ try{
  await loadPage();
  assert.ok(await js("hasShadow(state)&&testerShadow.slots===0&&!state.items.includes(testerShadow.name)"));
  await hit('map');await until(()=>js("atlasHits.some(h=>h[4]==='f.fork')"));
- const mark=await js("atlasHits.find(h=>h[4]==='f.fork').slice(0,2)");await tap(...mark);
+ const mark=await js("atlasHits.find(h=>h[4]==='f.fork').slice(0,2)");
+ await js("window.touchTrace=[];for(const ev of ['pointerdown','pointerup','pointercancel','lostpointercapture','click','close'])document.addEventListener(ev,e=>touchTrace.push([e.type,e.target.id,e.clientX,e.clientY]),true)");
+ await tap(...mark);await wait(300);
+ if(!await js("document.getElementById('shadowTravel').open"))console.log('Map tap diagnostics',mark,await js("({events:touchTrace,onMap,selectedSite,opened:[...document.querySelectorAll('dialog[open]')].map(e=>e.id),vis:state.vis,viewport:[innerWidth,innerHeight],hits:atlasHits.filter(a=>a[3]==='site').slice(0,7)})"),errors);
  await until(()=>js("document.getElementById('shadowTravel').open"));
  assert.deepEqual(await js("Array.from(document.getElementById('shadowDest').options,o=>+o.value)"),[1]);
  await js("document.querySelector('#shadowFloor [data-cell=\"2,2\"]').dispatchEvent(new MouseEvent('click'))");await hit('shadowGo');
