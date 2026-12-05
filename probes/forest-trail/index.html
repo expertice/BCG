@@ -43,8 +43,8 @@ html[data-ui],html[data-ui] body{height:100%;margin:0;overflow:hidden;overscroll
 [data-ui="1"] #castDock button+button:before{content:"";height:16px;border-left:1px solid #465044;position:absolute;left:0}
 [data-ui="1"] #castDock button{position:relative}
 [data-ui="1"] #castFlag{background:transparent;border:0;text-shadow:0 1px 5px #13231b}
-[data-ui="1"] #castReader{--page:#222b24;--print:#faf2e1;border-color:#938269}
-[data-ui="1"] #castReader .kicker,[data-ui="1"] #castReader .small,[data-ui="1"] #castReader .feedback,[data-ui="1"] #castReader summary,[data-ui="1"] #castReader .ghost{color:#dfcfac}
+:is([data-ui="1"],[data-approved]) #castReader{--page:#222b24;--print:#faf2e1;border-color:#938269}
+:is([data-ui="1"],[data-approved]) #castReader .kicker,:is([data-ui="1"],[data-approved]) #castReader .small,:is([data-ui="1"],[data-approved]) #castReader .feedback,:is([data-ui="1"],[data-approved]) #castReader summary,:is([data-ui="1"],[data-approved]) #castReader .ghost{color:#dfcfac}
 /* 2. A paper margin with a ribbon bookmark and printed chapter text. */
 [data-ui="2"]{--hud:#ddd0ad;--hud2:#f6ebcc;--hud-ink:#352d20;--hud-line:#a99570;--hud-accent:#733d30}
 [data-ui="2"] #castHUD{border-top:4px double #846e49;box-shadow:0 -4px 12px #11201644}
@@ -76,7 +76,7 @@ html[data-ui],html[data-ui] body{height:100%;margin:0;overflow:hidden;overscroll
 [data-ui="4"] #castDock{padding:3px 7px;gap:5px;min-height:0}
 [data-ui="4"] #castDock button{border-radius:50%;width:48px;height:44px;flex:none}
 [data-ui="4"] #castFlag{display:none}
-[data-ui="4"] #castReader{--page:#e8f2e8;margin:auto auto max(11px,env(safe-area-inset-bottom));width:min(94%,510px);border-radius:24px;border-color:#b9cbb8}
+[data-ui="4"]:not([data-approved]) #castReader{--page:#e8f2e8;margin:auto auto max(11px,env(safe-area-inset-bottom));width:min(94%,510px);border-radius:24px;border-color:#b9cbb8}
 /* 5. High-contrast keys with text labels and a large reading handle. */
 [data-ui="5"]{--hud:#101515;--hud2:#faf5e8;--hud-ink:#141916;--hud-accent:#63381c;--tap:62px}
 [data-ui="5"] #castStrip{min-height:48px;padding-inline:14px;border:0;gap:8px}
@@ -94,6 +94,18 @@ html[data-ui],html[data-ui] body{height:100%;margin:0;overflow:hidden;overscroll
 [data-ui="5"] #castReader .choice{min-height:52px;font-weight:600}
 @media(min-width:700px){#castHUD{max-width:650px;left:50%;transform:translateX(-50%);width:100%;border-radius:10px 10px 0 0}#castDock{padding-inline:14%}[data-ui="3"] #castHUD{max-width:500px;left:auto;right:14px;transform:none}}
 @media(max-height:460px){#castDock{--tap:44px}[data-ui="5"] #castDock button{height:44px;flex-direction:row}#castReader{max-height:96dvh}#castReader .panel{padding-top:8px}}
+
+
+/* Approved exploration layout. The text pushes the adjacent tools off the track. */
+[data-approved] #castHUD{left:0;right:0;transform:none;width:100%;max-width:none;padding:0 max(8px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:block}
+#islandTrack{--dock-width:150px;--slot:calc(var(--dock-width) + 6px);--reveal:0px;display:flex;align-items:center;gap:6px;overflow:hidden;width:100%;padding-block:3px;pointer-events:none}
+#islandTrack[data-expanded=true]{--reveal:var(--slot)}
+[data-approved] #castStrip{box-sizing:border-box;flex:0 0 calc(100% - var(--slot) + var(--reveal));min-width:0;max-width:none;width:auto;height:48px;min-height:48px;gap:8px;padding:0 12px;transition:flex-basis .19s ease-out;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#islandTrack.dragging #castStrip{transition:none}
+[data-approved] #castDock{flex:0 0 var(--dock-width);display:flex;min-width:0;padding:1px 5px;gap:0;height:48px;min-height:48px;justify-content:space-between}
+[data-approved] #castDock button{width:44px;min-width:44px;height:44px}
+@media(min-width:700px){#islandTrack{--dock-width:172px}[data-approved] #castHUD{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}}
+@media(prefers-reduced-motion:reduce){[data-approved] #castStrip{transition:none}}
 
 
 </style></head><body>
@@ -311,9 +323,10 @@ function oakPanel(box){
 
 
 const params=new URLSearchParams(location.search);
-const uiNumber=/^[1-5]$/.test(params.get('ui')||'')?Number(params.get('ui')):0;
+const uiNumber=/^[1-5]$/.test(params.get('ui')||'')?Number(params.get('ui')):6;
+const approvedUI=uiNumber===6;
 const castCameras={scene:{zoom:1.26,dx:0,dy:0},map:{zoom:1,dx:0,dy:0}};
-const forkPreview=!!uiNumber||params.get('preview')==='86';
+const forkPreview=!approvedUI||params.get('preview')==='86';
 function forkStart(){
  const s=fresh();observe(s);
  for(let v=0;v>=-4;v--)arrive(s,[0,v]);
@@ -695,7 +708,8 @@ function openCastRead(){
  stopWalking();chosen=null;readOpen=true;panel();reader.showModal();reader.scrollTop=0;
 }
 function installCastControls(){
- const root=document.documentElement;root.dataset.ui=uiNumber;
+ const root=document.documentElement;root.dataset.ui=approvedUI?'4':uiNumber;
+ if(approvedUI)root.dataset.approved='';
  const main=document.querySelector('main');
  const panelElement=document.querySelector('aside.panel');
  const reader=document.createElement('dialog');reader.id='castReader';reader.setAttribute('aria-labelledby','title');
@@ -705,7 +719,12 @@ function installCastControls(){
  main.insertAdjacentHTML('beforeend','<a id="castBack" href="../interface-casting/index.html#ui'+uiNumber+'" aria-label="К пяти вариантам" title="К пяти вариантам">'+iconMarkup('back')+'</a><div id="castFlag"></div><div id="castToast" role="status" hidden></div>'+
  '<div id="castHUD"><button type="button" id="castStrip" aria-haspopup="dialog" aria-controls="castReader"><span id="castFolio"></span><span id="castExcerpt"></span>'+iconMarkup('read')+'</button>'+
  '<nav id="castDock" aria-label="Инструменты игры">'+dockButton('castMap','map','Карта','aria-pressed="false"')+dockButton('castBag','bag','Рюкзак','aria-haspopup="dialog"')+dockButton('castFull','full','Полный экран','aria-pressed="false"')+'</nav></div>');
- document.title=uiNames[uiNumber]+' · Лесной тракт';
+ if(approvedUI){
+  const back=$('castBack');
+  back.href=forkPreview?'index.html':'../../index.html';
+  back.title=forkPreview?'К моему прохождению':'Все пробы';back.setAttribute('aria-label',back.title);
+  installIslandSwipe();
+ }else document.title=uiNames[uiNumber]+' · Лесной тракт';
  $('castStrip').onclick=openCastRead;$('closeRead').onclick=()=>reader.close();
  reader.addEventListener('close',()=>{$('castStrip').focus({preventScroll:true})});
  reader.addEventListener('click',e=>{if(e.target!==reader)return;const b=reader.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)reader.close()});
@@ -732,8 +751,59 @@ function installCastControls(){
  for(const name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,fullState);
  new ResizeObserver(()=>{main.style.setProperty('--hud-height',$('castHUD').offsetHeight+'px')}).observe($('castHUD'));
  const tips=reader.querySelector('details p');tips.textContent+=' Свайп вверх приближает, вниз отдаляет. Можно также свести или развести два пальца. Масштаб исследования и карты запоминается отдельно.';
+ if(approvedUI)tips.textContent+=' Коснитесь строки для чтения. Проведите по ней вправо, чтобы развернуть её во всю ширину, или влево, чтобы вернуть кнопки.';
  bindCastZoom();syncCast();fullState();
 }
+function installIslandSwipe(){
+ const strip=$('castStrip'),dock=$('castDock');
+ const track=document.createElement('div');track.id='islandTrack';
+ strip.before(track);track.append(strip,dock);
+ strip.setAttribute('aria-keyshortcuts','ArrowRight ArrowLeft');
+ strip.title='Коснитесь для чтения. Свайп вправо расширяет строку, влево возвращает кнопки.';
+ let expanded=false,gesture=null,skipClick=false;
+ function settle(next){
+  expanded=next;track.dataset.expanded=String(next);dock.inert=next;
+  track.classList.remove('dragging');track.style.removeProperty('--reveal');
+ }
+ settle(false);
+ strip.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||gesture)return;
+  skipClick=false;
+  const travel=dock.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap);
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,travel,axis:null};
+  try{strip.setPointerCapture(e.pointerId)}catch{}
+ });
+ strip.addEventListener('pointermove',e=>{
+  if(e.pointerId!==gesture?.id)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=8){
+   gesture.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';skipClick=true;
+  }
+  if(gesture.axis!=='x')return;
+  track.classList.add('dragging');
+  const amount=clamp((expanded?gesture.travel:0)+dx,0,gesture.travel);
+  track.style.setProperty('--reveal',amount+'px');
+ });
+ function finish(e){
+  if(e.pointerId!==gesture?.id)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  const horizontal=gesture.axis==='x'||(!gesture.axis&&Math.abs(dx)>Math.max(8,Math.abs(dy)));
+  const released=e.type==='pointerup';
+  skipClick=skipClick||!released||Math.max(Math.abs(dx),Math.abs(dy))>=8;
+  gesture=null;
+  settle(released&&horizontal&&Math.abs(dx)>=26?dx>0:expanded);
+ }
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])strip.addEventListener(evt,finish);
+ strip.addEventListener('click',e=>{
+  if(skipClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}
+  skipClick=false;
+ },true);
+ strip.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();settle(e.key==='ArrowRight')}
+ });
+}
+
+
 function bindCastZoom(){
  const fingers=new Map();let start=null,dragged=false,ignoreClick=false;
  function point(e){const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
