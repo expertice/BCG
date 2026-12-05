@@ -28,7 +28,7 @@ const places={
 function action(title,point,to,type='road'){return {title,point,to,type}}
 const chapters={
  1:{place:'fork',title:'Первая развилка',text:'Под высокими деревьями светло и тихо. Слышно пение птиц. После долгой ходьбы прямая лесная дорога расходится надвое. Можно свернуть в любую сторону.',actions:[action('Свернуть налево',[-4,0],110),action('Свернуть направо',[0,-4],86)]},
- 86:{place:'tracks',title:'Следы копыт',text:'В дорожной пыли отпечатались свежие следы всадников. Впереди ещё одна развилка. Широкая наезженная дорога уходит влево, а более узкая тропа отходит вправо.',actions:[action('На широкую дорогу',[-4,-7],263),action('На узкую тропу',[0,-11],403)]},
+ 86:{place:'tracks',title:'Следы копыт',text:'Под ногами широкая, удобная дорога. В пыли видны свежие отпечатки копыт: недавно здесь проехали всадники. Как пригодилась бы сейчас лошадь! Впереди наезженная дорога плавно забирает влево и скрывается между деревьями. Вправо от неё отходит узкая тропа. По ней, судя по земле, ходят и ездят реже.',actions:[action('На широкую дорогу — налево',[-4,-7],263),action('На узкую тропу — направо',[0,-11],403)]},
  110:{place:'man',title:'Человек у дороги',text:'У обочины лежит тяжелораненый человек. Рядом брошена сломанная сабля. Он называет себя торговцем и просит помочь, хотя его одежда и оружие вызывают сомнения.',actions:[action('Заговорить с раненым',[-7,-1],302,'talk'),action('Пройти мимо',[-11,0],234)]},
  302:{place:'man',title:'Просьба раненого',text:'Вы склоняетесь к раненому. Он понимает, как мало у него сил, и просит только об одном — дать ему воды из вашей фляги.',actions:[action('Дать воды',[-7,-1],11,'flask'),action('Отказать и уйти',[-11,0],234)]},
  11:{place:'man',title:'Две берёзы',text:'Раненый допивает воду и возвращает пустую флягу. В благодарность он рассказывает о тайнике. У следующей развилки нужно взять влево и искать на холме две берёзы.',actions:[action('Продолжить путь',[-11,0],234)]},
@@ -49,6 +49,39 @@ for(const [id,p] of Object.entries(places)){
  for(const [a,b] of p.ports)for(let i=1;i<=4;i++)for(let w=-1;w<=1;w++){add(a*i-b*w,b*i+a*w)}
  floors.set(id,tiles);
 }
+// Ground-space curves, in the same tile coordinates as movement and saved trails.
+function roadCurve(start,segments){
+ const points=[start];
+ for(const [a,b,end] of segments){
+  const origin=points.at(-1);
+  for(let i=1;i<=24;i++){
+   const f=i/24,k=1-f;
+   points.push(origin.map((n,j)=>k*k*k*n+3*k*k*f*a[j]+3*k*f*f*b[j]+f*f*f*end[j]));
+  }
+ }
+ return points.map((p,i)=>{
+  const prior=points[Math.max(0,i-1)],next=points[Math.min(i+1,points.length-1)];
+  const length=dist(prior,next),du=(next[0]-prior[0])/length,dv=(next[1]-prior[1])/length;
+  return {p,du,dv};
+ });
+}
+const forkJunction=[-1.01,-6.16];
+const mainRoad=roadCurve([0,-3],[
+ [[0,-4.2],[-.05,-5.2],forkJunction],
+ [[-1.71,-6.8],[-3.14,-7],[-4,-7]]
+]);
+const sidePath=roadCurve(forkJunction,[
+ [[-.88,-7.22],[.30,-7.25],[.10,-8.30]],
+ [[-.07,-9.22],[0,-9.92],[0,-11]]
+]);
+const approachCosts=new Map();
+for(const cell of floors.get('tracks')){
+ const p=coords(cell);
+ const distance=Math.min(...mainRoad.concat(sidePath).map(v=>dist(v.p,p)));
+ approachCosts.set(cell,1+3*distance*distance);
+}
+
+
 const near=(p,a)=>dist(p,a.point)<=1.05;
 const paths=new Set([...floors.values()].flatMap(x=>[...x]));
 const directions=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
@@ -56,13 +89,21 @@ function canStep(tiles,p,d){
  const [x,y]=p,[dx,dy]=d;
  return tiles.has(key(x+dx,y+dy))&&(!dx||!dy||(tiles.has(key(x+dx,y))&&tiles.has(key(x,y+dy))));
 }
-function route(tiles,start,goal){
- if(!tiles.has(key(...goal)))return null;
- const first=key(...start),last=key(...goal),queue=[start],before=new Map([[first,null]]);
- for(let i=0;i<queue.length&&!before.has(last);i++){
-  const p=queue[i];for(const d of directions){
-   const next=[p[0]+d[0],p[1]+d[1]],k=key(...next);
-   if(!before.has(k)&&canStep(tiles,p,d)){before.set(k,key(...p));queue.push(next)}
+function route(tiles,start,goal,costs=null){
+ const first=key(...start),last=key(...goal);
+ if(!tiles.has(last))return null;
+ const open=new Set([first]),before=new Map([[first,null]]),distance=new Map([[first,0]]);
+ while(open.size){
+  let here=open.values().next().value;
+  if(costs)for(const k of open)if(distance.get(k)<distance.get(here))here=k;
+  if(here===last)break;
+  open.delete(here);const p=coords(here);
+  for(const d of directions){
+   if(!canStep(tiles,p,d))continue;
+   const next=key(p[0]+d[0],p[1]+d[1]);
+   const score=distance.get(here)+(costs?costs.get(next)*Math.hypot(...d):1);
+   if(score>=(distance.get(next)??Infinity))continue;
+   distance.set(next,score);before.set(next,here);open.add(next);
   }
  }
  if(!before.has(last))return null;
@@ -176,8 +217,14 @@ function oakPanel(box){
 }
 
 
-let state=restore();observe(state);
-function save(){try{localStorage.setItem(slot,JSON.stringify({...state,seen:[...state.seen]}))}catch{}}
+const forkPreview=new URLSearchParams(location.search).get('preview')==='86';
+function forkStart(){
+ const s=fresh();observe(s);
+ for(let v=0;v>=-4;v--)arrive(s,[0,v]);
+ visit(s,86);return s;
+}
+let state=forkPreview?forkStart():restore();observe(state);
+function save(){if(forkPreview)return;try{localStorage.setItem(slot,JSON.stringify({...state,seen:[...state.seen]}))}catch{}}
 
 
 const $=id=>document.getElementById(id);
@@ -252,8 +299,82 @@ function landmark(x,y,t,id){
  if(id==='oak'){giantTree(x,y,t)}
  else if(id==='shop'){poly([[x-.65*t,y-.53*t],[x,y-.85*t],[x+.65*t,y-.53*t],[x+.65*t,y-.13*t],[x,y+.16*t],[x-.65*t,y-.13*t]],'#af9060');poly([[x-.78*t,y-.54*t],[x-.18*t,y-1.11*t],[x+.42*t,y-.84*t],[x+.76*t,y-.50*t],[x,y-.18*t]],'#695343')}
  else if(id==='sign'){poly([[x-2,y],[x+2,y],[x+2,y-t*.63],[x-2,y-t*.63]],'#675a44');poly([[x-t*.25,y-t*.7],[x+t*.22,y-t*.7],[x+t*.36,y-t*.62],[x+t*.18,y-t*.51],[x-t*.25,y-t*.51]],'#c5a16b')}
- else if(id==='tracks'){for(let i=0;i<4;i++)ellipse(x+(.12*i-.18)*t,y+(.08*i-.12)*t,t*.055,t*.03,'#806e50')}
 }
+function roadPoint(section,side,along=0){
+ const {p,du,dv}=section;
+ return screen([p[0]-side*dv+along*du,p[1]+side*du+along*dv]);
+}
+function forkSurface(){
+ const t=camera.scale;
+ // Intersect the actual ground with discovered diamonds at both camera scales.
+ g.save();g.beginPath();
+ for(const cell of state.seen){
+  const [u,v]=coords(cell);
+  if(u < -6||u > 2||v < -13||v > -1)continue;
+  const [x,y]=screen([u,v]);g.moveTo(x,y-t*.5);g.lineTo(x+t,y);g.lineTo(x,y+t*.5);g.lineTo(x-t,y);g.closePath();
+ }
+ g.clip();
+
+ function ribbon(line,radius,color,roughness){
+  const right=[],left=[];
+  line.forEach((s,i)=>{
+   const wave=Math.sin(i*.59)*.62+Math.sin(i*.27)*.38;
+   left.push(roadPoint(s,-radius*(1+wave*roughness)));
+   right.push(roadPoint(s,radius*(1-wave*roughness)));
+  });
+  poly(left.concat(right.reverse()),color);
+ }
+ // The little-used path has an uneven grassy verge and a single strip of earth.
+ ribbon(sidePath,.30,'#899564',.22);
+ ribbon(sidePath,.19,'#b3a27c',.19);
+ for(let i=6;i<sidePath.length-2;i+=3){
+  const s=sidePath[i],side=i%2?1:-1;
+  const [x,y]=roadPoint(s,side*(.20+.04*tint(i,3)));
+  g.beginPath();g.moveTo(x-t*.065,y);g.lineTo(x-t*.09,y-t*.095);
+  g.moveTo(x-t*.065,y);g.lineTo(x+t*.035,y-t*.075);
+  g.strokeStyle='#65794f';g.lineWidth=Math.max(.8,t*.038);g.stroke();
+ }
+ // Keep both halves of the main road in one continuous surface through the turn.
+ ribbon(mainRoad,.81,'#93896a',.046);
+ ribbon(mainRoad,.73,'#ccb78b',.046);
+ ribbon(mainRoad,.48,'#d7c299',.075);
+ for(let i=1;i<mainRoad.length-1;i+=2){
+  const [x,y]=roadPoint(mainRoad[i],(tint(i,9)-.5)*1.31);
+  ellipse(x,y,Math.max(1,t*.039),Math.max(.65,t*.019),'#ab956f');
+ }
+ // Paired open hoof impressions on the approach, before either exit is taken.
+ for(const i of [3,7,11,15,19,23]){
+  const s=mainRoad[i],side=i%8===3?-.23:.14;
+  g.beginPath();
+  for(let j=0;j<=12;j++){
+   const a=.80+j*(2*Math.PI-1.60)/12;
+   const [x,y]=roadPoint(s,side+Math.sin(a)*.13,Math.cos(a)*.16);
+   if(j===0)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.lineWidth=Math.max(1.35,t*.064);g.lineCap='round';g.strokeStyle='#70563d';g.stroke();
+ }
+ g.restore();
+}
+function forkLabel(a,road){
+ // Label the visible reach of each branch, even when the exit itself is in fog.
+ const at=road.find(s=>state.seen.has(key(...s.p.map(Math.round))));
+ if(!at)return;
+ const [x,y]=screen(at.p),left=a.to===263;
+ const label=left?'Наезженная дорога':'Узкая тропа';
+ g.font='600 13px "Segoe UI", sans-serif';
+ const w=Math.ceil(g.measureText(label).width)+18,h=26;
+ const bx=clamp(x+(left?-w*.93:-w*.08),5,view.w-w-5);
+ const by=clamp(y+(left?-48:14),51,view.h-h-8);
+ g.strokeStyle='#e3d2a6';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);
+ g.lineTo(clamp(x,bx+7,bx+w-7),by+(left?h:0));g.stroke();
+ ellipse(x,y,2.4,2.4,'#ffe3a2');
+ g.fillStyle='#243a2f';g.fillRect(bx,by,w,h);
+ g.strokeStyle='#718171';g.strokeRect(bx+.5,by+.5,w-1,h-1);
+ g.fillStyle='#fff0ce';g.textAlign='left';g.textBaseline='middle';g.fillText(label,bx+9,by+h/2);
+ visiblePins.push({x,cy:y,top:null,a,box:[bx,by,w,h]});
+}
+
+
 let visiblePins=[];
 function paint(){
  const {w,h}=view,t=camera.scale;const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b3028');bg.addColorStop(.52,'#304b3d');bg.addColorStop(1,'#172a22');g.fillStyle=bg;g.fillRect(0,0,w,h);
@@ -264,21 +385,28 @@ function paint(){
  for(const p of cells){
   const [u,v]=p,[x,y]=screen(p);if(x< -2*t||x>w+2*t||y< -2*t||y>h+3*t)continue;
   const noise=tint(u,v),road=knownRoads.has(key(u,v)),lit=local.has(key(u,v)),inView=dist(p,state.pos)<=5.1;
-  const color=road?(inView?(noise>.5?'#8f9875':'#929c78'):(noise>.5?'#637965':'#697c66')):(inView?(noise>.5?'#627c58':'#6d825d'):(noise>.5?'#435e4a':'#49624d'));
+  const forkVerge=ever.has('tracks')&&floors.get('tracks').has(key(u,v));
+  const color=forkVerge?(inView?(noise>.5?'#859364':'#809064'):'#627762'):road?(inView?(noise>.5?'#8f9875':'#929c78'):(noise>.5?'#637965':'#697c66')):(inView?(noise>.5?'#627c58':'#6d825d'):(noise>.5?'#435e4a':'#49624d'));
   poly([[x,y-t*.5],[x+t,y],[x,y+t*.5],[x-t,y]],color,'#56644955');
   if(!road&&!paths.has(key(u,v))&&noise>.31)trees.push({p,type:'tree',noise,lit:inView});
   if(road&&noise>.28){g.fillStyle=lit?'#716f563e':'#334f4033';g.fillRect(x+t*.12,y+t*.08,Math.max(1,t*.085),1.2)}
  }
  for(const id of ever){
-  const place=places[id];g.strokeStyle=id===chapters[state.id].place?'#bcad85':'#89927a';g.lineWidth=t*.67;g.lineCap='round';
-  for(const [du,dv] of place.ports){g.beginPath();let drawing=false;
+  if(id==='tracks')continue;
+  const place=places[id];g.lineCap='round';
+  for(const [du,dv] of place.ports){
+   const linksFork=ever.has('tracks')&&((id==='fork'&&dv===-1)||(id==='oak'&&du===1)||(id==='sign'&&dv===1));
+   g.lineWidth=t*(linksFork?(id==='sign'?.34:1.33):.67);
+   g.strokeStyle=linksFork?(id==='sign'?'#b3a27c':'#ccb78b'):(id===chapters[state.id].place?'#bcad85':'#89927a');
+   g.beginPath();let drawing=false;
    for(let j=0;j<=4;j++){const point=[place.center[0]+du*j,place.center[1]+dv*j];
     if(!state.seen.has(key(...point))){drawing=false;continue}
     const [x,y]=screen(point);if(drawing)g.lineTo(x,y);else g.moveTo(x,y);drawing=true}
    g.stroke()}
  }
+ if(ever.has('tracks'))forkSurface();
  const trail=state.trail.map(screen);if(trail.length>1){g.beginPath();trail.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#ffe18d';g.lineWidth=clamp(t*.090,1.5,4.5);g.lineCap='round';g.lineJoin='round';g.stroke()}
- for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['tracks','oak','sign','shop'].includes(id))props.push({p:q,type:id})}
+ for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['oak','sign','shop'].includes(id))props.push({p:q,type:id})}
  if(ever.has('man')&&state.seen.has('-7,-1'))props.push({p:[-7,-1],type:'man'});
  const hero=inSpiderScene(state)?places.oak.center:(motion?motion.draw:state.pos);props.push({p:hero,type:'hero'});
  if(!overview){
@@ -293,6 +421,10 @@ function paint(){
   const ladder=m.a.type==='ladder',x=m.x+(ladder?t*.4:0),y=m.y-(ladder?t*.43:0);
   pin(x,y,t,m.a,near(state.pos,m.a));visiblePins.push({x,cy:y-t*.48,a:m.a,
    top:ladder?m.y-t*1.50:null,bottom:ladder?m.y:null});
+ }
+ if(state.id===86&&!overview){
+  forkLabel(chapters[86].actions[0],mainRoad.slice(37,44).concat(mainRoad.slice(30,37).reverse()));
+  forkLabel(chapters[86].actions[1],sidePath.slice(24,33).concat(sidePath.slice(14,24).reverse()));
  }
 }
 
@@ -318,6 +450,7 @@ function panel(){
  $('strength').textContent=state.hp+' / 20';$('mode').textContent=overview?'К герою':'Карта';$('mode').setAttribute('aria-pressed',overview);
  $('viewlabel').textContent=overview?'Карта сектора':'Исследование';
  $('hint').textContent=overview?'Коснитесь изученного места, чтобы вспомнить, что там было.':'Нажмите на землю, чтобы идти. У метки выберите действие.';
+ canvas.setAttribute('aria-label',state.id===86?'Изометрическая развилка. На широкой дороге свежие следы копыт. Дорога поворачивает налево, а малохоженая тропа ответвляется направо.':'Изометрический лес. Можно идти стрелками или нажатием на землю. Доступные действия также перечислены после карты.');
  if(state.id===54&&state.oak.tested)$('story').textContent='Паук затянул вас на дерево. На ветвях трудно устоять. В бою каждый ваш удар слабее на единицу.';
  if(inSpiderScene(state)&&!overview)$('hint').textContent=state.hp?'Схватка у исполинского дерева. Выберите действие.':'Путешествие окончено.';
  const box=$('actions');box.replaceChildren();oakPanel(box);
@@ -328,7 +461,7 @@ function panel(){
 }
 function requestWalk(p,action=null){
  if(inSpiderScene(state))return;
- const walk=route(floors.get(chapters[state.id].place),state.pos,p);if(!walk){message('Эта точка вне доступной поляны. Выберите землю у тропы.');return}
+ const walk=route(floors.get(chapters[state.id].place),state.pos,p,state.id===86&&action?approachCosts:null);if(!walk){message('Эта точка вне доступной поляны. Выберите землю у тропы.');return}
  stopWalking();chosen=action;steps=walk;target=walk.length?p:null;
  if(action)message('Когда подойдёте, подтвердите действие «'+action.title+'».');else message('');
  updateContext();
@@ -369,7 +502,7 @@ function hitCanvas(e){
   const seenIds=[...state.visited].reverse(),id=seenIds.find(n=>dist(places[chapters[n].place].center,p)<2.1);
   message(id?'§ '+id+' · '+chapters[id].title+'.':state.trail.some(q=>same(q,p))?'Здесь проходил герой.':'Местность замечена с тропы.');return
  }
- const hit=visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34)||
+ const hit=visiblePins.find(m=>m.box&&x>=m.box[0]-3&&x<=m.box[0]+m.box[2]+3&&y>=m.box[1]-7&&y<=m.box[1]+m.box[3]+7)||visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34)||
   (m.top!==null&&y>=m.top&&y<=m.bottom&&Math.abs(m.x-x)<=Math.max(13,camera.scale*.23)));
  if(hit){chooseAction(hit.a);return}
  requestWalk(p);
@@ -385,7 +518,7 @@ function bagView(){
  $('give').textContent='Дать воды раненому';$('bagMsg').textContent=state.id===302?'Раненый выпьет оставшуюся воду.':'';
 }
 function restart(){
- stopWalking();chosen=null;overview=false;readOpen=true;state=fresh();observe(state);save();camera=frameGoal();message('Вы снова у первой развилки.');panel();
+ stopWalking();chosen=null;overview=false;readOpen=true;state=forkPreview?forkStart():fresh();observe(state);save();camera=frameGoal();message('');panel();
 }
 const keys={ArrowUp:[-1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],ArrowRight:[1,-1],KeyW:[-1,-1],KeyS:[1,1],KeyA:[-1,1],KeyD:[1,-1]};
 function heldDirection(){
@@ -409,6 +542,11 @@ $('closeBag').onclick=()=>$('inventory').close();
 $('drink').onclick=()=>{const result=sip(state);save();panel();bagView();$('bagMsg').textContent=result;message(result)};
 $('give').onclick=()=>{const a=chapters[state.id].actions.find(a=>a.type==='flask');if(a&&state.water){$('inventory').close();chooseAction(a)}};
 $('restart').onclick=restart;window.addEventListener('pagehide',save);
+if(forkPreview){
+ const back=document.querySelector('a.home');back.href=location.pathname;
+ back.querySelector('.back-home').textContent='← К моему прохождению';
+ document.querySelector('header .sub').textContent='Отдельная проба §86';
+}
 sizeMap();new ResizeObserver(sizeMap).observe(canvas);panel();requestAnimationFrame(tick);
 
 
