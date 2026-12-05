@@ -3,11 +3,11 @@
 <style>
 *{box-sizing:border-box} :root{--ink:#222e25;--paper:#f2ecdc;--green:#204d3d;--line:#c8c0ab;--gold:#e6bc71;color-scheme:light}body{margin:0;background:#111f19;color:var(--ink);font:16px/1.45 Inter,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}button:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #eead53;outline-offset:3px}button:disabled{opacity:.55;cursor:default}header{background:#15261f;color:#f8edcd;border-bottom:1px solid #385346;padding:14px max(16px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font:500 clamp(18px,2.2vw,29px)/1.12 Georgia,serif}.sub{color:#cbb991;font-size:12px}.headBtns{display:flex;gap:6px;flex-wrap:wrap}header button,.onmap{padding:9px 14px;border:1px solid #546b5a;background:#223b30;color:#f7ecd5;border-radius:6px;min-height:42px}header button[aria-pressed=true]{background:#e8c78b;color:#222f24}main{max-width:1490px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(295px,.76fr);gap:14px;align-items:start}.land{position:relative;background:#1a2c25;border:1px solid #455b4d;border-radius:10px;overflow:hidden}.land canvas{display:block;width:100%;height:clamp(410px,64vh,730px);touch-action:manipulation}.mapname{color:#f3e7c7;position:absolute;top:17px;left:18px;pointer-events:none;text-shadow:0 2px 6px #15251a}.mapname strong{display:block;font:normal clamp(22px,2.6vw,35px)/1.1 Georgia,serif}.mapname span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#d4be91;margin-bottom:4px}.overlay{position:absolute;bottom:14px;left:14px;right:14px;text-align:center;pointer-events:none}.onmap{background:#f4d18e;color:#25382b;border-color:#d1a353;box-shadow:0 4px 16px #13221a55;pointer-events:auto;font-weight:650}.hint{padding:10px 14px;border-top:1px solid #3b5144;color:#dfdeca;background:#203129;font-size:14px;min-height:41px}.panel{background:var(--paper);border:1px solid #c8beaa;border-radius:10px;padding:clamp(18px,2.2vw,34px);box-shadow:0 12px 30px #0f191740}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.kicker{color:#64573f;font-size:12px;letter-spacing:.10em;font-weight:700;text-transform:uppercase}h1{font:normal clamp(25px,3vw,39px)/1.08 Georgia,serif;margin:12px 0 15px}p{margin:0 0 12px}.story{font:18px/1.52 Georgia,serif;min-height:40px}.sect{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.small{font-size:13px;color:#535d4d}.opts{display:grid;gap:7px;margin:9px 0 0}.choice,.item,.ghost{min-height:43px;text-align:left;border:1px solid #bec3ac;background:#fffcf0;color:#25392b;border-radius:6px;padding:9px 12px}.choice:hover,.item:hover{background:#e5e9d8}.choice{display:flex;align-items:center;justify-content:space-between;gap:9px}.choice em{font-size:12px;color:#56705b;font-style:normal}.item{width:100%;margin-top:9px;background:#dce4d1;font-weight:650}.ghost{display:inline-block;background:transparent;font-size:13px;padding:4px 8px;min-height:36px}.metric{font-weight:700;font-variant-numeric:tabular-nums}.feedback{margin-top:11px;font-size:14px;color:#385743}.bag{background:#fffaf0;color:var(--ink);border:1px solid #b5ac96;border-radius:10px;padding:18px 22px;max-width:min(420px,95vw);width:100%}.bag::backdrop{background:#122219af}.bag h2{font:normal 28px Georgia,serif;margin:0}.bag h3{margin:18px 0 2px;font-size:18px}.bag p{font-size:15px}.bag .primary{background:#24503f;color:white}.bag button.item:disabled{opacity:.6}details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#415a47}details p{font-size:14px;margin:7px 0}.legend{color:#cbd6c7;text-align:center;font-size:12px;margin:9px 3px}.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;background:#ecc17a;margin:0 5px 0 12px}.legend i.dim{background:#719782}.end{padding:7px 0;color:#615945;font-size:14px}[hidden]{display:none!important}
 @media(max-width:820px){header{padding:10px 12px}.sub{display:none}header button{font-size:14px;padding:6px 9px}main{grid-template-columns:1fr;padding:9px;gap:8px}.land canvas{height:clamp(275px,43svh,440px)}.mapname{left:10px;top:9px}.mapname span{font-size:9px}.mapname strong{font-size:22px}.panel{padding:15px 17px}.story{font-size:17px}.sect{margin-top:11px;padding-top:10px}.legend{margin:4px}.overlay{bottom:8px}.hint{font-size:13px;padding:7px 10px}.brand{max-width:180px}.onmap{min-height:39px;padding:6px 12px}.headBtns{flex-wrap:nowrap}}
-header a.home{display:inline-block;color:inherit;text-decoration:none}header a.home:hover,header a.home:focus-visible{text-decoration:underline}header a.home:focus-visible{outline:2px solid #f3d09a;outline-offset:3px}header .back-home{display:block;color:#e3c592;font:12px/1.3 "Segoe UI",sans-serif;letter-spacing:0}</style></head><body>
+.playfield{position:relative} header a.home{display:inline-block;color:inherit;text-decoration:none}header a.home:hover,header a.home:focus-visible{text-decoration:underline}header a.home:focus-visible{outline:2px solid #f3d09a;outline-offset:3px}header .back-home{display:block;color:#e3c592;font:12px/1.3 "Segoe UI",sans-serif;letter-spacing:0}</style></head><body>
 <header><div><a class="brand home" href="../../index.html"><span class="back-home">← Все пробы</span>Подземелья Чёрного замка</a><div class="sub">Дмитрий Браславский · 1991</div></div><div class="headBtns"><button id="mode" aria-pressed="false">Карта</button><button id="bag">Рюкзак</button></div></header>
-<main><section><div class="land"><div class="mapname"><span id="viewlabel">Исследование</span><strong>Лесной тракт</strong></div><canvas id="world" tabindex="0" aria-label="Изометрический лес. Передвижение стрелками или нажатием на землю. Доступные действия также перечислены после карты."></canvas><div class="overlay"><button id="context" class="onmap" hidden></button></div><div class="hint" id="hint"></div></div><div class="legend"><i></i>Пройдено <i class="dim"></i>В поле зрения</div></section>
+<main><section><div class="land"><div class="playfield"><div class="mapname"><span id="viewlabel">Исследование</span><strong>Лесной тракт</strong></div><canvas id="world" tabindex="0" aria-label="Изометрический лес. Передвижение стрелками или нажатием на землю. Доступные действия также перечислены после карты."></canvas><div class="overlay"><button id="context" class="onmap" hidden></button><button id="showActions" class="onmap" hidden>Действия ↓</button></div></div><div class="hint" id="hint"></div></div><div class="legend"><i></i>Пройдено <i class="dim"></i>В поле зрения</div></section>
 <aside class="panel"><div class="row"><span class="kicker" id="folio"></span><button id="reading" class="ghost" aria-expanded="true" aria-controls="story">Свернуть текст</button></div><h1 id="title"></h1><p class="story" id="story"></p><div class="sect"><span class="kicker">Действия</span><div id="actions" class="opts"></div></div><div class="sect row"><span>Выносливость</span><span class="metric" id="strength"></span></div><div id="message" aria-live="polite" class="feedback"></div><details><summary>Как играть</summary><p>Коснитесь земли, чтобы идти. На клавиатуре используйте стрелки или WASD. Метка и строка действия ведут к одному месту. У метки подтвердите выбор. На карте можно осматривать пройденный путь.</p><p>Это проба первых развилок. Описание каждого параграфа дано в пересказе. Стартовая выносливость специально снижена, чтобы можно было испытать флягу.</p><button class="ghost" id="restart">Начать пробу заново</button></details></aside></main>
-<dialog id="inventory" class="bag" aria-labelledby="invtitle"><div class="row"><h2 id="invtitle">Рюкзак</h2><button class="ghost" id="closeBag">Закрыть</button></div><h3>Фляга с водой</h3><p id="water"></p><p id="bagStatus"></p><button class="item primary" id="drink"></button><button class="item" id="give"></button><p id="bagMsg" class="feedback" aria-live="polite"></p></dialog>
+<dialog id="inventory" class="bag" aria-labelledby="invtitle"><div class="row"><h2 id="invtitle">Рюкзак</h2><button class="ghost" id="closeBag">Закрыть</button></div><p id="purse"></p><p id="finds"></p><h3>Фляга с водой</h3><p id="water"></p><p id="bagStatus"></p><button class="item primary" id="drink"></button><button class="item" id="give"></button><p id="bagMsg" class="feedback" aria-live="polite"></p></dialog>
 <script>
 'use strict';
 const key=(u,v)=>u+','+v;
@@ -21,7 +21,8 @@ const places={
  tracks:{center:[0,-7],ports:[[0,1],[-1,0],[0,-1]]},
  man:{center:[-7,0],ports:[[1,0],[-1,0]]},
  birds:{center:[-14,0],ports:[[1,0],[-1,0],[0,-1]]},
- oak:{center:[-7,-7],ports:[[1,0]]},
+ oak:{center:[-7,-7],ports:[[1,0],[-1,0]]},
+ shop:{center:[-14,-7],ports:[[1,0]]},
  sign:{center:[0,-14],ports:[[0,1]]}
 };
 function action(title,point,to,type='road'){return {title,point,to,type}}
@@ -32,7 +33,13 @@ const chapters={
  302:{place:'man',title:'Просьба раненого',text:'Вы склоняетесь к раненому. Он понимает, как мало у него сил, и просит только об одном — дать ему воды из вашей фляги.',actions:[action('Дать воды',[-7,-1],11,'flask'),action('Отказать и уйти',[-11,0],234)]},
  11:{place:'man',title:'Две берёзы',text:'Раненый допивает воду и возвращает пустую флягу. В благодарность он рассказывает о тайнике. У следующей развилки нужно взять влево и искать на холме две берёзы.',actions:[action('Продолжить путь',[-11,0],234)]},
  234:{place:'birds',title:'Снова в пути',text:'За спиной остаётся место встречи. В безлюдном лесу слышно только птиц. Впереди широкая дорога забирает вправо, а слева от неё отходит тропинка.',actions:[]},
- 263:{place:'oak',title:'Исполинское дерево',text:'У дороги возвышается дерево из нескольких сросшихся стволов. Что-то укрыто в кроне. Присмотревшись, вы различаете тонкую верёвочную лестницу.',actions:[]},
+ 263:{place:'oak',title:'Исполинское дерево',text:'У дороги возвышается дерево из нескольких сросшихся стволов. Что-то укрыто в кроне. Присмотревшись, вы различаете тонкую верёвочную лестницу.',actions:[action('Подняться по лестнице',[-7,-7],54,'ladder'),action('Пройти дальше по дороге',[-11,-7],19)]},
+ 54:{place:'oak',title:'Верёвочная лестница',text:'На полпути нити липнут к рукам. Лестница сплетена из паутины, а среди ветвей притаился гигантский паук. Он тянет вас вверх. Успеете перерубить нити?',actions:[]},
+ 558:{place:'oak',title:'У корней дерева',text:'Меч рассекает паутину. Вы спрыгиваете, но паук следует за вами. На твёрдой земле можно драться в полную силу.',actions:[]},
+ 410:{place:'oak',title:'Сила в кроне',text:'Заклятие укрепляет руку. Даже на ветвях к силе вашего удара теперь прибавляется единица.',actions:[]},
+ 219:{place:'oak',title:'Слабость паука',text:'Лапы противника теряют ловкость. Его мастерство упало до пяти. Вы по-прежнему сражаетесь на ветвях.',actions:[]},
+ 189:{place:'oak',title:'Находки в паутине',text:'Паук побеждён. Между нитями поблёскивают золотая монета, бриллиант и маленький золотой свисток.',actions:[action('Продолжить путь к дому',[-11,-7],19)]},
+ 19:{place:'shop',title:'Дом под двумя дубами',text:'Справа от дороги стоит большой дом. С порога вам навстречу спешит торговец и приглашает заглянуть за покупками.',actions:[]},
  403:{place:'sign',title:'Дерево с указателем',text:'К дереву на очередной развилке прибита стрелка. Надпись обещает таверну прямо по дороге. Слева отходит другой путь.',actions:[]}
 };
 for(const [id,p] of Object.entries(places)){
@@ -62,7 +69,7 @@ function route(tiles,start,goal){
  const result=[];for(let k=last;k!==first;k=before.get(k))result.unshift(coords(k));
  return result;
 }
-function fresh(){return {id:1,pos:[0,1],water:2,hp:16,visited:[1],trail:[[0,1]],seen:new Set(),clue:false}}
+function fresh(){return {oak:newOak(),id:1,pos:[0,1],water:2,hp:16,visited:[1],trail:[[0,1]],seen:new Set(),clue:false}}
 function observe(s){
  const [u,v]=s.pos;for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(a*a+b*b<=26)s.seen.add(key(u+a,v+b));
 }
@@ -70,6 +77,7 @@ function arrive(s,p){
  s.pos=p;if(!same(s.trail[s.trail.length-1],p))s.trail.push(p);observe(s);
 }
 function sip(s){
+ if(inSpiderScene(s))return 'Во время схватки выпить воды нельзя.';
  if(s.water<1)return 'Фляга пуста.';
  if(s.hp>=20)return 'Выносливость уже полная.';
  s.water--;const gain=Math.min(2,20-s.hp);s.hp+=gain;return 'Вы выпили воды. Выносливость +'+gain+'.';
@@ -77,12 +85,97 @@ function sip(s){
 function enter(s,a){
  if(!chapters[s.id].actions.includes(a)||!near(s.pos,a))return false;
  if(a.type==='flask'){if(!s.water)return false;s.water=0;s.clue=true}
- s.id=a.to;s.visited.push(a.to);observe(s);return true;
+ visit(s,a.to);observe(s);return true;
 }
 const slot='blackcastle.forest.mechanics.1';
 function restore(){
- try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.trail)||!x.trail.length||!x.trail.every(p=>Array.isArray(p)&&p.length===2&&paths.has(key(...p)))||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();return {...x,seen:new Set(x.seen)}}catch{return fresh()}
+ try{const x=JSON.parse(localStorage.getItem(slot));if(!x||!chapters[x.id]||!Array.isArray(x.pos)||!floors.get(chapters[x.id].place).has(key(...x.pos))||!Number.isInteger(x.hp)||x.hp<0||x.hp>20||!Number.isInteger(x.water)||x.water<0||x.water>2||!Array.isArray(x.trail)||!x.trail.length||!x.trail.every(p=>Array.isArray(p)&&p.length===2&&paths.has(key(...p)))||!Array.isArray(x.visited)||!x.visited.every(id=>chapters[id])||!Array.isArray(x.seen))return fresh();return {...x,oak:{...newOak(),...x.oak},seen:new Set(x.seen)}}catch{return fresh()}
 }
+// The ladder check is resolved once. The result and every completed round travel with the save.
+function newOak(){return {luck:9,tested:false,enemy:8,copy:0,round:0,spell:'',log:'',loot:[]}}
+const oakLoot={coin:'1 золотой',diamond:'Бриллиант',whistle:'Золотой свисток'};
+const oakSpells={strength:'Сила',weakness:'Слабость',copy:'Копия'};
+function inSpiderScene(s){return [54,558,410,219].includes(s.id)}
+function rollPair(){return [1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]}
+function sumDice(pair){return pair[0]+pair[1]}
+function visit(s,id){s.id=id;s.visited.push(id)}
+function checkLadder(s,tryLuck,roll=rollPair){
+ if(s.id!==54||s.oak.tested)return;
+ const o=s.oak,old=o.luck;o.tested=true;
+ if(tryLuck&&old>0){
+  const pair=roll();o.luck=old-1;const success=sumDice(pair)<=old;
+  o.log='Удача '+old+' · бросок '+pair.join(' + ')+' = '+sumDice(pair)+'. '+(success?'Вы успели спрыгнуть.':'Паук затащил вас в крону.')+' Удача теперь '+o.luck+'.';
+  if(success)visit(s,558);
+ }else{o.log='Вы остались в кроне. В каждом раунде ваша сила удара уменьшается на 1.'}
+}
+function spiderSpell(s,spell){
+ const o=s.oak;
+ if(!inSpiderScene(s)||!o.tested||o.round||o.spell||!(spell in oakSpells)||!s.hp)return;
+ if(spell==='copy'&&s.id!==558)return;
+ o.spell=spell;
+ if(s.id===54)visit(s,spell==='strength'?410:219);
+ if(spell==='copy')o.copy=o.enemy;
+ o.log='Вы применили заклятие «'+oakSpells[spell]+'».';
+}
+function attackSkills(s){
+ const o=s.oak,ground=s.id===558;
+ return {hero:o.copy>0?8:10+(ground?0:-1)+(o.spell==='strength'?2:0),
+         spider:o.spell==='weakness'?(ground?6:5):8};
+}
+function spiderRound(s,roll=rollPair){
+ const o=s.oak;
+ if(!inSpiderScene(s)||!o.tested||s.hp<=0||o.enemy<=0)return;
+ const skills=attackSkills(s),foe=roll(),ally=roll(),copy=o.copy>0;
+ const heroAttack=skills.hero+sumDice(ally),enemyAttack=skills.spider+sumDice(foe);
+ o.round++;
+ let outcome='Парирование. Оба целы.';
+ if(heroAttack>enemyAttack){o.enemy=Math.max(0,o.enemy-2);outcome='Паук теряет 2 выносливости.'}
+ if(heroAttack<enemyAttack){
+  if(copy){o.copy=Math.max(0,o.copy-2);outcome=o.copy?'Копия теряет 2 выносливости.':'Копия исчезла. Теперь сражаетесь вы.'}
+  else{s.hp=Math.max(0,s.hp-2);outcome='Вы теряете 2 выносливости.'}
+ }
+ o.log='Раунд '+o.round+'. '+(copy?'Копия':'Герой')+' '+skills.hero+' + '+ally.join(' + ')+' = '+heroAttack+' · Паук '+skills.spider+' + '+foe.join(' + ')+' = '+enemyAttack+'. '+outcome;
+ if(o.enemy===0){o.copy=0;visit(s,189)}
+}
+function takeFromWeb(s,item){
+ if(s.id!==189||!Object.hasOwn(oakLoot,item)||s.oak.loot.includes(item))return;
+ s.oak.loot.push(item);
+}
+function sceneButton(box,title,handler,disabled=false){
+ const b=document.createElement('button');b.className='choice';b.textContent=title;b.disabled=disabled;b.onclick=handler;box.append(b);
+}
+function oakPanel(box){
+ const o=state.oak;
+ function act(fn){return ()=>{stopWalking();chosen=null;fn();save();message('');panel()}}
+ function note(text){const p=document.createElement('p');p.className='small';p.textContent=text;box.append(p)}
+ if(inSpiderScene(state)){
+  if(o.log)note(o.log);
+  if(state.hp<=0){note('Герой пал. Путешествие окончено.');sceneButton(box,'Начать новое путешествие',restart);return}
+  if(!o.tested){
+   sceneButton(box,'Проверить удачу · '+o.luck,act(()=>checkLadder(state,true)));
+   sceneButton(box,'Остаться в кроне',act(()=>checkLadder(state,false)));return;
+  }
+  const skills=attackSkills(state);
+  note((o.copy?'Копия · '+o.copy+'/8':'Герой · '+state.hp+'/20')+'     Паук · '+o.enemy+'/8');
+  note('Сила удара с кубиками: '+(o.copy?'копия':'герой')+' '+skills.hero+' + 2 кубика, паук '+skills.spider+' + 2 кубика.');
+  sceneButton(box,'Бросить кубики · раунд '+(o.round+1),act(()=>spiderRound(state)));
+  if(!o.spell&&!o.round){
+   note('Перед первым ударом можно выбрать одно заклятие.');
+   for(const [id,title] of Object.entries(oakSpells)){
+    if(id==='copy'&&state.id!==558)continue;
+    sceneButton(box,'Применить «'+title+'»',act(()=>spiderSpell(state,id)));
+   }
+  }
+ }else if(state.id===189){
+  note(o.log);note('Возьмите то, что хотите унести.');
+  for(const [id,title] of Object.entries(oakLoot)){
+   const taken=o.loot.includes(id);
+   sceneButton(box,(taken?'Взято · ':'Взять · ')+title,act(()=>takeFromWeb(state,id)),taken);
+  }
+ }
+}
+
+
 let state=restore();observe(state);
 function save(){try{localStorage.setItem(slot,JSON.stringify({...state,seen:[...state.seen]}))}catch{}}
 
@@ -134,10 +227,30 @@ function pin(x,y,t,a,isNear){
  g.strokeStyle='#b8aa76';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x,cy);g.stroke();
  ellipse(x,cy,r+1.4,r+1.4,'#e8c581');ellipse(x,cy,r,r,isNear?'#765540':'#284b40');
  g.fillStyle='#ffedbd';g.font='bold '+Math.round(r*1.29)+'px Segoe UI, sans-serif';g.textAlign='center';g.textBaseline='middle';
- const glyph=a.type==='talk'?'…':a.type==='flask'?'≈':a.point[0]<places[chapters[state.id].place].center[0]?'↖':'↗';g.fillText(glyph,x,cy-.5);
+ const glyph=a.type==='ladder'?'↑':a.type==='talk'?'…':a.type==='flask'?'≈':a.point[0]<places[chapters[state.id].place].center[0]?'↖':'↗';g.fillText(glyph,x,cy-.5);
 }
+function giantTree(x,y,t){
+ const point=(a,b)=>[x+a*t,y+b*t];
+ for(const [dx,dy,w,h] of [[-.27,-1.62,.66,.42],[.28,-1.70,.68,.44],[0,-1.94,.69,.49]]){
+  poly([[dx-w,dy],[dx-w*.54,dy-h*.85],[dx,dy-h],[dx+w*.68,dy-h*.72],[dx+w,dy],[dx+w*.39,dy+h*.45],[dx-w*.37,dy+h*.5]].map(p=>point(...p)),'#4e7451','#375b45');
+ }
+ for(const [dx,k] of [[-.22,.8],[.19,.9],[0,1]]){
+  poly([[dx-.19,0],[dx-.11,-1.16*k],[dx-.33,-1.52*k],[dx-.19,-1.59*k],[dx+.02,-1.33*k],[dx+.26,-1.61*k],[dx+.35,-1.53*k],[dx+.12,-1.13*k],[dx+.17,-.12],[dx+.26,0]].map(p=>point(...p)),k===1?'#776345':'#60553d');
+ }
+ function cord(points,width,color){g.beginPath();points.map(p=>point(...p)).forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.lineWidth=Math.max(1,width*t);g.strokeStyle=color;g.stroke()}
+ for(const a of [.28,.5])cord([[a,-.06],[a-.06,-.73],[a-.03,-1.48]],.029,'#efdaa3');
+ for(let i=0;i<7;i++){const b=-.18-i*.185,k=.055*Math.sin(i*Math.PI/6);cord([[.28-k,b],[.5-k,b-.014]],.025,'#e1c78a')}
+ if(inSpiderScene(state)){
+  const a=-.26,b=state.id===558?-.09:-1.55;
+  for(const sign of [-1,1])for(let i=0;i<4;i++){const v=.12*i;cord([[a,b],[a+sign*(.19+v*.45),b-.22+v],[a+sign*(.32+v*.13),b-.08+v]],.037,'#342c29')}
+  ellipse(x+a*t,y+b*t,t*.20,t*.16,'#3f3330');ellipse(x+(a+.11)*t,y+(b+.05)*t,t*.1,t*.09,'#55403a');
+ }
+}
+
+
 function landmark(x,y,t,id){
- if(id==='oak'){conifer(x,y,t,1.3,true)}
+ if(id==='oak'){giantTree(x,y,t)}
+ else if(id==='shop'){poly([[x-.65*t,y-.53*t],[x,y-.85*t],[x+.65*t,y-.53*t],[x+.65*t,y-.13*t],[x,y+.16*t],[x-.65*t,y-.13*t]],'#af9060');poly([[x-.78*t,y-.54*t],[x-.18*t,y-1.11*t],[x+.42*t,y-.84*t],[x+.76*t,y-.50*t],[x,y-.18*t]],'#695343')}
  else if(id==='sign'){poly([[x-2,y],[x+2,y],[x+2,y-t*.63],[x-2,y-t*.63]],'#675a44');poly([[x-t*.25,y-t*.7],[x+t*.22,y-t*.7],[x+t*.36,y-t*.62],[x+t*.18,y-t*.51],[x-t*.25,y-t*.51]],'#c5a16b')}
  else if(id==='tracks'){for(let i=0;i<4;i++)ellipse(x+(.12*i-.18)*t,y+(.08*i-.12)*t,t*.055,t*.03,'#806e50')}
 }
@@ -165,18 +278,22 @@ function paint(){
    g.stroke()}
  }
  const trail=state.trail.map(screen);if(trail.length>1){g.beginPath();trail.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#ffe18d';g.lineWidth=clamp(t*.090,1.5,4.5);g.lineCap='round';g.lineJoin='round';g.stroke()}
- for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['tracks','oak','sign'].includes(id))props.push({p:q,type:id})}
+ for(const id of ever){const q=places[id].center;if(state.seen.has(key(...q))&&['tracks','oak','sign','shop'].includes(id))props.push({p:q,type:id})}
  if(ever.has('man')&&state.seen.has('-7,-1'))props.push({p:[-7,-1],type:'man'});
- const hero=motion?motion.draw:state.pos;props.push({p:hero,type:'hero'});
+ const hero=inSpiderScene(state)?places.oak.center:(motion?motion.draw:state.pos);props.push({p:hero,type:'hero'});
  if(!overview){
   for(const a of chapters[state.id].actions)if(state.seen.has(key(...a.point))){const [x,y]=screen(a.point);marks.push({x,y,a})}
  }
  const things=trees.concat(props).sort((a,b)=>(a.p[0]+a.p[1])-(b.p[0]+b.p[1])||(a.type==='hero'?1:-1));
  for(const item of things){const [x,y]=screen(item.p);if(item.type==='tree')conifer(x,y,t,item.noise,item.lit);
- else if(item.type==='man'||item.type==='hero')person(x,y,t,item.type==='hero');
+ else if(item.type==='man'||item.type==='hero')person(x,y-(item.type==='hero'&&inSpiderScene(state)&&state.id!==558?t*1.03:0),t,item.type==='hero');
  else landmark(x,y,t,item.type)}
  if(target&& !overview){const [x,y]=screen(target);g.beginPath();g.ellipse(x,y,t*.32,t*.15,0,0,2*Math.PI);g.lineWidth=1.6;g.strokeStyle='#fff0c2';g.stroke()}
- visiblePins=[];for(const m of marks){pin(m.x,m.y,t,m.a,near(state.pos,m.a));visiblePins.push({...m,cy:m.y-t*.48})}
+ visiblePins=[];for(const m of marks){
+  const ladder=m.a.type==='ladder',x=m.x+(ladder?t*.4:0),y=m.y-(ladder?t*.43:0);
+  pin(x,y,t,m.a,near(state.pos,m.a));visiblePins.push({x,cy:y-t*.48,a:m.a,
+   top:ladder?m.y-t*1.50:null,bottom:ladder?m.y:null});
+ }
 }
 
 
@@ -193,6 +310,7 @@ function updateContext(){
  const a=nearbyAction();$('context').hidden=overview||!a||!!motion||steps.length>0;
  if(a)$('context').textContent=a.type==='flask'&&!state.water?'Фляга пуста':a.title+'  →';
  $('context').disabled=!!a&&a.type==='flask'&&!state.water;
+ $('showActions').hidden=overview||!$('context').hidden||!!motion||steps.length>0||!(inSpiderScene(state)||state.id===263||state.id===189);
 }
 function panel(){
  const c=chapters[state.id];$('folio').textContent='Параграф '+state.id;$('title').textContent=c.title;$('story').textContent=c.text;
@@ -200,13 +318,16 @@ function panel(){
  $('strength').textContent=state.hp+' / 20';$('mode').textContent=overview?'К герою':'Карта';$('mode').setAttribute('aria-pressed',overview);
  $('viewlabel').textContent=overview?'Карта сектора':'Исследование';
  $('hint').textContent=overview?'Коснитесь изученного места, чтобы вспомнить, что там было.':'Нажмите на землю, чтобы идти. У метки выберите действие.';
- const box=$('actions');box.replaceChildren();
+ if(state.id===54&&state.oak.tested)$('story').textContent='Паук затянул вас на дерево. На ветвях трудно устоять. В бою каждый ваш удар слабее на единицу.';
+ if(inSpiderScene(state)&&!overview)$('hint').textContent=state.hp?'Схватка у исполинского дерева. Выберите действие.':'Путешествие окончено.';
+ const box=$('actions');box.replaceChildren();oakPanel(box);
  for(const a of c.actions){const b=document.createElement('button');b.className='choice';const n=document.createElement('span'),m=document.createElement('em');n.textContent=a.title;
   const empty=a.type==='flask'&&!state.water;b.disabled=empty;m.textContent=empty?'Фляга пуста':near(state.pos,a)?'Выбрать →':'Подойти';b.append(n,m);b.onclick=()=>chooseAction(a);box.append(b)}
- if(!c.actions){const p=document.createElement('p');p.className='end';p.textContent='Граница этой пробы. Здесь можно осмотреться, открыть карту или испытать другую ветку.';const b=document.createElement('button');b.className='ghost';b.textContent='Вернуться к началу пробы';b.onclick=restart;box.append(p,b)}
+ if(!c.actions.length&&!inSpiderScene(state)){const p=document.createElement('p');p.className='end';p.textContent=state.id===19?'Вы прошли эпизод у дерева. У лавки заканчивается эта проба.':'Граница этой пробы. Здесь можно осмотреться, открыть карту или испытать другую ветку.';const b=document.createElement('button');b.className='ghost';b.textContent='Вернуться к началу пробы';b.onclick=restart;box.append(p,b)}
  updateContext();
 }
 function requestWalk(p,action=null){
+ if(inSpiderScene(state))return;
  const walk=route(floors.get(chapters[state.id].place),state.pos,p);if(!walk){message('Эта точка вне доступной поляны. Выберите землю у тропы.');return}
  stopWalking();chosen=action;steps=walk;target=walk.length?p:null;
  if(action)message('Когда подойдёте, подтвердите действие «'+action.title+'».');else message('');
@@ -248,15 +369,19 @@ function hitCanvas(e){
   const seenIds=[...state.visited].reverse(),id=seenIds.find(n=>dist(places[chapters[n].place].center,p)<2.1);
   message(id?'§ '+id+' · '+chapters[id].title+'.':state.trail.some(q=>same(q,p))?'Здесь проходил герой.':'Местность замечена с тропы.');return
  }
- const hit=visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34));if(hit){chooseAction(hit.a);return}
+ const hit=visiblePins.find(m=>Math.hypot(m.x-x,m.cy-y)<=Math.max(14,camera.scale*.34)||
+  (m.top!==null&&y>=m.top&&y<=m.bottom&&Math.abs(m.x-x)<=Math.max(13,camera.scale*.23)));
+ if(hit){chooseAction(hit.a);return}
  requestWalk(p);
 }
 function changeView(){stopWalking();chosen=null;overview=!overview;message('');panel()}
 function bagView(){
  $('water').textContent=state.water?'Осталось глотков — '+state.water+' из 2.':'Фляга пуста и остаётся у героя.';
  $('bagStatus').textContent='Выносливость '+state.hp+' / 20. Один глоток возвращает до двух единиц.';
- $('drink').textContent='Выпить самому';$('drink').disabled=state.water===0||state.hp===20;
+ $('drink').textContent='Выпить самому';$('drink').disabled=inSpiderScene(state)||state.water===0||state.hp===20;
  $('give').hidden=state.id!==302;$('give').disabled=!state.water;
+ $('purse').textContent='Золото · '+(15+Number(state.oak.loot.includes('coin')));
+ $('finds').textContent=state.oak.loot.filter(k=>k!=='coin').map(k=>oakLoot[k]).join(' · ');
  $('give').textContent='Дать воды раненому';$('bagMsg').textContent=state.id===302?'Раненый выпьет оставшуюся воду.':'';
 }
 function restart(){
@@ -268,7 +393,7 @@ function heldDirection(){
  for(const code of held){const d=keys[code];x+=d[0];y+=d[1]}
  return x||y?[Math.sign(x),Math.sign(y)]:null;
 }
-canvas.addEventListener('keydown',e=>{if(overview||$('inventory').open)return;if(keys[e.code]){
+canvas.addEventListener('keydown',e=>{if(overview||$('inventory').open||inSpiderScene(state))return;if(keys[e.code]){
  e.preventDefault();if(!e.repeat&&!held.size){steps=[];target=null;chosen=null}held.add(e.code);
  const d=heldDirection();
  if(!motion&&!e.repeat&&d&&canStep(floors.get(chapters[state.id].place),state.pos,d))steps=[[state.pos[0]+d[0],state.pos[1]+d[1]]];
@@ -277,6 +402,7 @@ window.addEventListener('keyup',e=>held.delete(e.code));canvas.addEventListener(
 canvas.addEventListener('click',hitCanvas);
 $('reading').onclick=()=>{readOpen=!readOpen;panel()};
 $('context').onclick=()=>{const a=nearbyAction();if(a)chooseAction(a)};
+$('showActions').onclick=()=>{const box=$('actions');box.scrollIntoView({block:'center'});box.querySelector('button:not(:disabled)')?.focus({preventScroll:true})};
 $('mode').onclick=changeView;
 $('bag').onclick=()=>{stopWalking();chosen=null;updateContext();bagView();$('inventory').showModal()};
 $('closeBag').onclick=()=>$('inventory').close();
