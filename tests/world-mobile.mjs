@@ -38,9 +38,10 @@ try{
  const old=await js('JSON.stringify(state.pos)');await swipe(100,300,65);assert.ok(await js('sceneCam.dx>40'));await pinch();assert.ok(await js('sceneCam.z>1.3'));assert.equal(await js('JSON.stringify(state.pos)'),old);
  await hit('map');await until(()=>js('onMap'));const scale=await js('atlasCam.s');await pinch();assert.ok(await js('atlasCam.s')>scale);await hit('mapWorld');assert.equal(await js('currentSector'),null);await hit('map');await until(()=>js('!onMap'));
  assert.deepEqual(await js('state.links'),[[1,86]]);
- const qa=await js(`(()=>{let edges=0;for(const id of sections){const ch=DB[id],g=landscape(id,getSpots(id));for(let i=0;i<ch.actions.length;i++){if(!DB[ch.actions[i][0]]||!shortest([1,2],g.ports[i],g.walk))throw Error('unreachable '+id+':'+i);edges++}}return [sections.length,edges]})()`);assert.equal(qa[0],617);assert.ok(qa[1]>1000);
+ const qa=await js(`(()=>{let edges=0;for(const id of sections){const ch=DB[id],g=landscape(id,getSpots(id));for(const [kind] of g.objects)stamp(kind);for(let i=0;i<ch.actions.length;i++){if(!DB[ch.actions[i][0]]||!shortest([1,2],g.ports[i],g.walk))throw Error('unreachable '+id+':'+i);edges++}}return [sections.length,edges]})()`);assert.equal(qa[0],617);assert.ok(qa[1]>1000);
  await hit('openDir');await js("document.getElementById('jump').value='534';document.getElementById('jumpForm').requestSubmit()");assert.ok(await js('testing&&state.id===534'));assert.equal(await js("L.objects.filter(a=>['door','arrowdoor','eagledoor'].includes(a[0])).length"),5);
- assert.deepEqual(await js('state.links'),[]);await hit('openDir');await hit('resume');assert.equal(await js('state.id'),86);
+ assert.deepEqual(await js('state.links'),[]);assert.ok(await js("(()=>{testing=false;const freshLock=!allowed(DB[534].actions[0])&&!allowed(DB[534].actions[1]);addLoot(state,22);const found=allowed(DB[534].actions[0]);testing=true;return freshLock&&found})()"));
+ await hit('openDir');await hit('resume');assert.equal(await js('state.id'),86);
  await loadPage('?p=617&canvas=1');assert.ok(await js('state.id===617&&!renderer'));await hit('strip');assert.match(await js("document.getElementById('choices').textContent"),/Принцесса спасена/);
  assert.deepEqual(errors,[]);console.log('PASS mobile 390×844, touch pan, pinch on both views, reader, island swipe, isolated inspector, route history, all paragraphs and approach points:',qa);
 }finally{sock?.close();chrome.kill();server.close()}
