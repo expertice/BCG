@@ -60,6 +60,7 @@ function finalLabel(){
   if(state.ended&&[24,599].includes(state.id))return 'Конец пути';
   if(state.ended||atlas.death.includes(state.id))return 'Гибель';
   if(state.id===617)return 'Победа';
+  if(state.id===609)return 'Возвращение на Пегасе';
   return 'Конец пути';
 }
 function stats(s){
@@ -169,6 +170,7 @@ function read(id=state.id,archive=false){
   if(!archive){
     const opts=choices(state),combat=battles.has(id)&&!state.ended&&!state.victory&&!state.outside;
     element('p',box,stats(state),'sub');
+    if(id===459)element('p',box,'Проверка издания · в §459 напечатан переход к §137. Возможную опечатку можно проверить, открыв §157 через поиск.','sub');
     if(opts.length){
       buildLoot(box);buildMarket(box);
       section(box,combat?'Бой · выбор исхода':'Действия');
@@ -300,7 +302,7 @@ function editBag(){
 }
 function directory(){
   openPanel('Проверка мира');
-  element('p',body,'Атлас 1.2 · '+atlas.locs.length+' локаций · '+home.size+' параграфов','sub');
+  element('p',body,'Атлас 1.3 · '+atlas.locs.length+' локаций · '+home.size+' параграфов','sub');
   const input=element('input',body);input.type='search';input.placeholder='Номер § или название локации';input.setAttribute('aria-label',input.placeholder);
   const hits=element('div',body);
   input.oninput=()=>{
@@ -336,7 +338,10 @@ function directory(){
   }
   const help=element('details',body);element('summary',help,'Управление и версия');
   element('p',help,'Нажмите на землю для шага, на указатель для перехода. Касание строки открывает полный текст, свайп вправо расширяет строку. Вид перемещается пальцем и масштабируется щипком. Кнопка с компасом возвращает камеру к герою.');
-  element('p',help,'Д. Ю. Браславский · «Подземелья Чёрного замка» · 1991. Прототип проверки атласа 1.2. Исходы боя и удачи выбирает проверяющий.');
+  element('p',help,'Д. Ю. Браславский · «Подземелья Чёрного замка» · 1991. Прототип проверки атласа 1.3. Исходы боя и удачи выбирает проверяющий.');
+  element('p',help,'Бирюзовые дороги ведут из текущего параграфа. Красным отмечен пройденный путь. Для дальних переходов показаны только начало и конец. Выбор конкретного действия и проверка предметов происходят в локации.');
+  const jump=element('a',help,'Открыть атлас 1.3 на этом параграфе');jump.href='atlas.html?p='+state.id+'&at='+state.place;jump.target='_blank';jump.rel='noopener';
+  element('p',help,'');
   const link=element('a',help,'Ранняя проба «Лесной тракт»');link.href='probes/forest-trail/index.html';
 }
 function spellsSetup(){
@@ -374,19 +379,19 @@ function inspectPlace(k){
   }
 }
 const edgeByNumber=new Map(atlas.edges.map(e=>[e.i,e]));
+function roadBetween(a,b){
+  const ids=atlas.paths[[Math.min(a,b),Math.max(a,b)].join('-')];
+  return ids&&edgeByNumber.get(ids[0]);
+}
 function travelled(){
   const marked=new Map();
-  for(const [a,b] of state.links){
-    const ids=(atlas.paths[[Math.min(a,b),Math.max(a,b)].join('-')]||[]).slice();
-    const first=edgeByNumber.get(ids[0]);
-    if(first&&first.a!==a&&first.b!==a)ids.reverse();
-    let k=a;
-    for(const id of ids){
-      const edge=edgeByNumber.get(id);
-      const dir=edge.a===k?1:-1;k=dir===1?edge.b:edge.a;
-      if(!marked.has(id)) marked.set(id,[]);
-      if(!marked.get(id).includes(dir))marked.get(id).push(dir);
-    }
+  for(const [a,b,n,t] of state.links){
+    const edge=roadBetween(a,b);
+    if(!edge||!pathsFrom.get(n)?.some(p=>p.start===a&&p.end===b&&p.to===t&&p.kind==='путь'))continue;
+    const dir=edge.a===a?1:-1;
+    if(!edge.dir.includes(dir))continue;
+    if(!marked.has(edge.i))marked.set(edge.i,[]);
+    if(!marked.get(edge.i).includes(dir))marked.get(edge.i).push(dir);
   }
   return marked;
 }
@@ -402,6 +407,16 @@ function focusMap(){
   const p=places.get(state.place);page=p.p;
   const key=page==='surface'?'surface':'floor'+page;
   $('sheet').value=key;
+  if(state.place===617){$('sheet').value='palace';fitSheet();return}
+  const link=state.links.at(-1),last=link&&link[1]===state.place&&roadBetween(link[0],link[1]);
+  const list=allMap?choices(state).filter(a=>a.kind==='путь'&&!blocked(state,a)).map(a=>roadBetween(a.start,a.end)):[];
+  if(last&&travelled().has(last.i))list.push(last);
+  const pts=list.filter(e=>e?.st==='direct').flatMap(e=>e.v);
+  if(pts.length){
+    const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),a=Math.min(...xs),b=Math.min(...ys),c=Math.max(...xs),d=Math.max(...ys);
+    camera={x:45*(a+c),y:-45*(b+d),z:clamp(Math.min((width-44)/(90*(c-a+4)),(height-200)/(90*(d-b+5))),.04,1.1)};
+    renderMap();return;
+  }
   camera={x:90*p.x,y:-90*p.y,z:clamp(width/(page==='surface'?1240:1430),.43,1.15)};
   renderMap();
 }
@@ -412,12 +427,13 @@ function renderMap(){
     if(!onMap)return;
     const w=width/camera.z,h=height/camera.z,x=camera.x-w/2,y=camera.y-h/2;
     const marked=travelled(),visited=new Set(state.log.map(a=>a[1]));
-    const data=allMap?atlas:{...atlas,
+    const available=allMap?new Set(choices(state).filter(a=>a.kind==='путь'&&!blocked(state,a)).map(a=>a.to)):new Set();
+    const data=allMap?{...atlas,actions:atlas.actions.filter(([n,t])=>n===state.id&&available.has(t))}:{...atlas,
       locs:atlas.locs.filter(l=>visited.has(l.k)).map(l=>({...l,ids:l.ids.filter(i=>state.seen.includes(i))})),
-      edges:atlas.edges.filter(e=>marked.has(e.i)),axes:[],layers:{terrain:false,axes:false}};
+      edges:atlas.edges.filter(e=>marked.has(e.i)),axes:[],layers:{terrain:false,axes:false,exits:false}};
     const svg=$('mapView');
     svg.setAttribute('viewBox',[x,y,w,h].join(' '));
-    let markup=mapDrawing(data,page,{x,y,w,h},width,state.place,marked,visited,true);
+    let markup=mapDrawing(data,page,{x,y,w,h},width,state.place,marked,visited,true,'m',state.id);
     if(!allMap){
       const fog=new Set();
       for(const [n,k] of state.log){
@@ -461,7 +477,7 @@ $('full').onclick=async()=>{
   }catch{notice('Полноэкранный режим недоступен в этом браузере')}
 };
 function focusScene(){
-  view.x=0;view.y=0;view.z=1;
+  view.x=0;view.y=state.place===617?-44:0;view.z=state.place===617?Math.min(1,Math.max(.69,height/(638*sceneScale))):1;
 }
 function center(){
   if(onMap)focusMap();
@@ -470,12 +486,13 @@ function center(){
 $('title').onclick=center;$('center').onclick=center;
 function render(){
   const l=places.get(state.place);
-  $('zone').textContent=(testing?'Проверка · ':'')+(onMap?'Атлас 1.2':l.zone);
+  $('zone').textContent=(testing?'Проверка · ':'')+(onMap?'Атлас 1.3':l.zone);
   $('name').textContent=onMap?'Карта мира':state.outside?'У лавки · §19':l.n;
   const shownId=state.outside?19:state.id;
   $('num').textContent='§ '+shownId;
   $('excerpt').textContent=paragraphs[shownId].replace(/\s+/g,' ');
   $('undo').disabled=!undoList.length;
+  $('fog').title='Бирюзовый — доступные дороги, красный — пройденный путь';
   $('fog').textContent=allMap?'Весь атлас':'Мой путь';
   $('bag').classList.toggle('lit',state.seen.some(isRelevant)||!!offerings(state).length);
   $('pins').replaceChildren();ports=getPorts();

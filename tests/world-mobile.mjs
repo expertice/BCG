@@ -9,7 +9,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 
 const file=await readFile('index.html');
 const forest=await readFile('probes/forest-trail/index.html');
-const files=new Map(await Promise.all(['game.js','world.js','rules.js','stage.js','screen.css','paragraphs.js'].map(async name=>['/'+name,await readFile(name)])));
+const files=new Map(await Promise.all(['atlas.html','game.js','world.js','rules.js','stage.js','screen.css','paragraphs.js'].map(async name=>['/'+name,await readFile(name)])));
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://127.0.0.1/').pathname;
   const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html';
@@ -107,6 +107,8 @@ try{
     function go(s,to){const a=choices(s).find(v=>v.to===to);check(a,'route '+s.id+'→'+to);applyChoice(s,a)}
     for(const [,route] of atlas.samples){
       const s=initial(route[0]);
+      if(route[0]===169)s.seen.push(589);
+      if(route[0]===70)s.seen.push(297);
       if(route[0]===534)s.items.push('Бляха с золотым орлом');
       for(const n of route.slice(1))go(s,n);
     }
@@ -125,7 +127,38 @@ try{
     purchase(full,'Рюкзак на 9 мест');purchase(full,'Апельсин');check(used(full)===8&&full.gold===6,'new bag');
     const arrow=initial(534);arrow.items.push('Белая стрела');go(arrow,71);check(!arrow.items.length,'arrow');
     const spider=initial(54);go(spider,219);check(spider.magic['Слабость']===0,'spell');
-    check(home.size===617&&sections===618&&edges===1131,'totals');
+    // Каждое направление должно быть переходом из книги, даже на общей дороге.
+    const real=new Set(atlas.actions.filter(a=>a[5]==='путь').map(a=>a[2]+'-'+a[3]));
+    const drawn=new Set();
+    for(const e of atlas.edges){
+      for(const d of e.dir){
+        const [u,v]=d===1?[e.a,e.b]:[e.b,e.a];
+        check(real.has(u+'-'+v),'phantom '+u+'-'+v);
+        check(roadBetween(u,v)===e&&atlas.paths[[Math.min(u,v),Math.max(u,v)].join('-')].length===1,'split route '+e.i);
+        drawn.add(u+'-'+v);
+      }
+      const first=e.v[0],last=e.v.at(-1),start=places.get(e.a),end=places.get(e.b);
+      check(e.p===start.p&&e.p===end.p&&Math.hypot(first[0]-start.x,first[1]-start.y)<.01&&Math.hypot(last[0]-end.x,last[1]-end.y)<.01,'geometry '+e.i);
+      if(e.st==='direct')for(const q of atlas.locs)if(q.p===e.p&&q.k!==e.a&&q.k!==e.b){
+        check(e.v.every(([x,y])=>Math.hypot(x-q.x,y-q.y)>.57),'intermediate stop '+q.k);
+      }
+    }
+    check(real.size===284&&drawn.size===real.size,'direction coverage');
+    check(!roadBetween(432,151)&&!roadBetween(35,73)&&!roadBetween(190,617),'ghost roads');
+    check(choices(initial(432)).map(a=>a.to).sort().join()==='421,73'&&choices(initial(35)).map(a=>a.to).sort().join()==='204,342','forest');
+    const reaches=(n,t)=>choices(initial(n)).some(a=>a.to===t);
+    check([118,222,344,454].every(n=>reaches(n,167))&&[232,236,319].every(n=>!reaches(n,167)),'belt');
+    check(!reaches(273,609)&&reaches(459,137)&&!reaches(459,157),'registry');
+    check(places.get(617).y<places.get(1).y&&places.get(190).y>places.get(1).y,'forest between castles');
+    state=initial(338);go(state,151);
+    check(travelled().size===1&&state.log.length===2&&state.place===151,'one direct trip');
+    const seen=new Set(['1-1']);
+    for(let n=-1;n!==seen.size;){
+      n=seen.size;
+      for(const [f,t,x,y] of atlas.actions)if(seen.has(f+'-'+x))seen.add(t+'-'+y);
+    }
+    check([...home.keys()].filter(k=>!seen.has(k+'-'+home.get(k))).sort((a,b)=>a-b).join()==='157,344,481','unreachable');
+    check(home.size===617&&sections===618&&edges===1127,'totals');
     const ring=initial(464);go(ring,600);
     check(has(ring,'Перстень с бриллиантом')&&ring.magic['Левитация']===1,'ring trade');
     const lights=initial(194);lights.items.push('Павлинье перо');go(lights,27);check(!lights.items.length,'broken feather');
@@ -141,7 +174,7 @@ try{
     return [home.size,edges,atlas.locs.length,sections,requirements];
   }finally{reader.close();state=original}
 })()`);
- assert.deepEqual(qa,[617,1131,176,618,101]);
+ assert.deepEqual(qa,[617,1127,176,618,97]);
  await hit('menu');await until(()=>js('panel.open'));
  await js("const search=body.querySelector('input');search.value='534';search.oninput();body.querySelector('.action').click()");
  assert.deepEqual(await js('[state.id,testing,ports.length,ports.filter(p=>blocked(state,p.a)).length]'),[534,true,5,2]);
@@ -165,6 +198,36 @@ try{
  assert.equal(await js("JSON.parse(localStorage.getItem(key)).id"),86);
  await loadPage('?p=617');await hit('strip');await until(()=>js("reader.open"));
  assert.match(await js("$('choices').textContent"),/Победа/);
+
+ // Reference atlas and playable build must agree, including the actual drawn arrows.
+ const model=await js("JSON.stringify(atlas)");
+ await loadPage('?p=338&map=1');
+ await until(()=>js("!!document.querySelector('[data-arrow=\"338-151\"]')"));
+ assert.ok(await js("!document.querySelector('[data-arrow=\"432-151\"],[data-arrow=\"35-73\"]')"));
+ await js("toggleMap();trigger(choices(state).find(a=>a.to===151));toggleMap()");
+ await until(()=>js("onMap&&state.id===151&&travelled().size===1"));
+ await hit('fog');await until(()=>js("!allMap&&!!document.querySelector('[data-arrow=\"338-151\"]')&&!document.querySelector('[data-k=\"432\"]')"));
+ await loadPage('?p=609&map=1');
+ await until(()=>js("onMap&&$('sheet').value==='palace'&&!!document.querySelector('[data-k=\"617\"]')"));
+ await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+ const openAtlas=async query=>{
+   await cmd('Page.navigate',{url:base+'atlas.html'+query});
+   await until(()=>js("location.pathname.endsWith('/atlas.html')&&document.readyState==='complete'&&typeof D==='object'&&!!document.querySelector('#map [data-k]')"));
+   await js("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+ };
+ await openAtlas('?p=338&to=151');
+ assert.equal(await js("JSON.stringify({...D,layers:undefined})=== "+JSON.stringify(model)),true);
+ assert.deepEqual(await js("[para,node,marked.size,!!svg.querySelector('[data-arrow=\"338-151\"]')]"),[151,151,1,true]);
+ assert.ok(await js("[151,338].every(k=>{const [x,y]=xy(k);return x>box.x&&x<box.x+box.w&&y>box.y&&y<box.y+box.h})"));
+ assert.ok(await js("D.edges.every(e=>e.dir.every(d=>D.actions.some(a=>a[5]==='путь'&&a[2]===(d===1?e.a:e.b)&&a[3]===(d===1?e.b:e.a))))"));
+ await js("pick(432,432,true)");
+ await until(()=>js("!!svg.querySelector('[data-arrow=\"432-73\"]')"));
+ assert.ok(await js("!svg.querySelector('[data-arrow=\"432-151\"],[data-arrow=\"35-73\"]')"));
+ await js("pick(553,169,true);goAction(findAction(169,617,553))");
+ await until(()=>js("sheet==='palace'&&para===617&&!!svg.querySelector('[data-k=\"617\"]')"));
+ assert.ok(await js("marked.size===0&&!svg.querySelector('[data-k=\"190\"]')&&document.querySelectorAll('#isoList option').length===13"));
+ await js("$('architecture').click();$('isoNext').click();$('closePlate').click()");
+ await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
  // Exercise lethal dice, a previous zero-HP save, and teleport-free trail drawing in the forest.
  const oldSpider={id:54,pos:[-7,-7],visited:[1,86,263,54],seen:['-7,-7'],clue:false,hp:2,water:1,oak:{tested:true,enemy:8,round:0,loot:['diamond']}};

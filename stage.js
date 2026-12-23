@@ -124,6 +124,72 @@ function chest(x,y){
     oval(-3,-8,3,3,'#ffe294');
   });
 }
+// Парадный двор на южной стороне леса. Он общий для двух финалов.
+function palaceCourt(id){
+  const ivory=['#fff2cd','#eac988','#c38e59'], gold=['#ffe29b','#e6ac50','#ae6b30'];
+  const roof=['#79c3b4','#398886','#245663','#204a4b'];
+  const hedge=['#99b863','#558654','#346146'];
+  for(let i=-13;i<=13;i++)for(let j=-13;j<=13;j++){
+    const x=(i-j)*35,y=(i+j)*17.5;
+    const c=Math.abs(i)<2||Math.abs(j)<2||Math.abs(i)+Math.abs(j)<7;
+    block(x,y,70.3,35.3,2,[c?((i+j)%2?'#e7d2a3':'#f4dfb1'):((i+j)%2?'#91b866':'#9bbc6c'),'#98895d','#757c52']);
+  }
+  for(const s of [-1,1]){
+    for(let i=0;i<9;i++){
+      const x=s*(115+i*39),y=100+i*19;
+      block(x,y,74,37,18,hedge);
+      if(i%2===0){block(x,y-20,34,17,14,ivory);oval(x,y-43,13,16,'#3f704b');oval(x-3,y-47,10,12,'#72a652')}
+    }
+    for(let i=0;i<7;i++)tree(s*(242+i*52),-87+i*26,1.14,1);
+    const x=181*s;
+    block(x,35,104,52,16,ivory);
+    poly([x-43,18,x,-4,x+43,18,x,39],'#67b6b7');
+    block(x,19,17,9,29,gold);oval(x,-12,14,6,'#ffe5ab');
+    for(let d of [-1,1])line([x,-14,x+d*7,-24,x+d*17,-20,x+d*26,13],'#c6f4ea',2.2);
+  }
+  const tower=(x,y,w,h,flag)=>{
+    block(x,y,w,w*.5,h,ivory);
+    block(x,y-h+5,w*1.1,w*.54,9,gold);
+    crown(x,y-h-4,w*.61,w*.91,roof);
+    for(let s of [-1,1]){
+      const u=x+s*w*.24;
+      line([u,y-h+19,u,y-h+35],'#664632',6);
+      line([u,y-h+20,u,y-h+31],'#6cabb1',3);
+    }
+    const v=y-h-4-w*.91;oval(x,v,3,3,'#ffde75');
+    if(flag){line([x,v,x,v-27],'#74522c',2);poly([x,v-26,x+28,v-21,x+20,v-16,x+28,v-10,x,v-14],'#c54f36')}
+  };
+  oval(20,-73,188,54,'#684d362e');
+  for(const side of [-1,1]){
+    for(let i=0;i<4;i++){
+      let x=side*(30+i*32),y=-114+i*16;
+      block(x,y,75,38,77,ivory);block(x,y-67,76,38,8,gold);
+      crown(x,y-77,41,38,roof);
+      for(let j=0;j<2;j++)line([x-side*12,y-44+27*j,x-side*12,y-31+27*j],'#635241',5);
+    }
+    tower(137*side,-58,62,99,true);
+  }
+  tower(0,-95,99,108,true);
+  for(let i=0;i<5;i++)block(0,-43-5*i,114-i*8,49-i*4,4+i*4,ivory);
+  block(0,-83,85,42,71,ivory);
+  crown(0,-154,46,31,roof);
+  poly([-18,-73,-18,-113,0,-129,18,-113,18,-73,0,-64],'#70452e','#bd8138',3);
+  line([0,-66,0,-127],'#e8c175',2);
+  for(let x of [-5,5])oval(x,-89,1.9,2,'#efca72');
+  for(let x of [-30,30]){block(x,-72,10,5,62,ivory);block(x,-134,14,7,5,gold)}
+  if(id===617){
+    person(68,19,1.05,'#73649c');
+    poly([57,-35,55,-46,62,-40,68,-49,74,-40,81,-46,79,-35],'#ffdc72','#985934',1);
+  }else if(id===609){
+    at(-81,18,.95,()=>{
+      for(let x of [-22,-12,16,26])block(x,0,8,4,36,ivory);
+      block(0,-30,65,33,26,['#fff8e4','#faf2d7','#d6ccc5']);
+      poly([17,-39,18,-77,28,-85,47,-70,48,-61,32,-62,32,-40],'#fffae5','#a6886b',1.5);
+      oval(31,-75,2,2,'#372e2a');
+      for(let i=0;i<4;i++)poly([12-i*6,-40,-48-i*4,-89+i*12,-28-i*3,-54+i*5,-3,-35],'#fff8e5','#b4c8bd',1.4);
+    });
+  }
+}
 function gate(x,y){
   at(x,y,1,()=>{
     for(const a of [-45,45]){
@@ -163,7 +229,7 @@ function getPorts(){
   const place=state.place, id=state.id;
   const insideShop=place===19 && id!==19 && !state.outside;
   if(state.outside)return [{point:[0,-80],label:'К развилке',a:actions.find(a=>a.to===106)}];
-  if(!actions.length)return [{point:[0,-90],label:finalLabel(),talk:true}];
+  if(!actions.length)return [{point:place===617?[0,-39]:[0,-90],label:finalLabel(),talk:true}];
   if(place===19 && id===19)return [
     {point:[-134,-80],a:actions.find(a=>a.to===185),label:'Мимо лавки'},
     {point:[118,-35],a:actions.find(a=>a.to===176),label:'В лавку'}
@@ -230,7 +296,8 @@ function makeArt(){
   g.fillStyle=base;g.fillRect(-800,-540,1600,1080);
   const layers=[];
   const set=(x,y,r,draw)=>{layers.push({x,y,r,draw})};
-  if(room){
+  if(k===617) palaceCourt(id);
+  else if(room){
     for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
       const x=(i-j)*40,y=(i+j)*20;
       const stoneColor=inside?['#ba8a50','#b07c48','#b98751']:['#858b76','#959786','#8f927d'];
@@ -359,7 +426,7 @@ function makeArt(){
       if(k===19)oak(180,-95,.85);
       if(icon==='village')building(-170,-105,.86);
     }
-    if(icon==='gate'||icon==='wall'||icon==='keep'||icon==='palace')gate(0,-82);
+    if(icon==='gate'||icon==='wall'||icon==='keep')gate(0,-82);
     if(icon==='camp'){
       for(const x of [-104,86])poly([x-55,-44,x,-122,x+54,-44,x,-27],'#a96235','#673b2d',3);
     }
