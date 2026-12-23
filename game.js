@@ -26,7 +26,7 @@ let state=restore();
 function restore(){
   try{
     const s=JSON.parse(localStorage.getItem(key));
-    if(s && places.get(s.place)?.ids.includes(s.id) && s.log?.length && s.magic && s.claims && s.items)return s;
+    if(s&&migrateScene(s))return s;
   }catch{}
   return initial();
 }
@@ -88,7 +88,7 @@ function commit(title,operation,refresh){
   const note=diff(state,next);
   undoList.push({snapshot:state,title,note});
   if(undoList.length>80)undoList.shift();
-  const relocated=state.place!==next.place||state.outside!==next.outside||state.id===19&&next.id===176;
+  const relocated=state.place!==next.place||currentSpace(state).key!==currentSpace(next).key;
   state=next;
   save();
   if(!refresh)closeAll();
@@ -103,13 +103,21 @@ function undo(){
   closeAll();hideMap();
   const last=undoList.pop();state=last.snapshot;save();focusScene();render();notice('Отменено · '+last.title);
 }
-function resetTrial(id,k=home.get(id)){
-  closeAll();hideMap();testing=true;undoList=[];state=initial(id,k);focusScene();render();
+function resetTrial(id,k=home.get(id),phase=0,origin=0){
+  closeAll();hideMap();testing=true;undoList=[];state=initial(id,k);
+  state.origin=id===547&&origin===489?489:0;
+  while(pending(state)&&state.phase<phase)nextScene(state);
+  focusScene();render();
 }
 function resume(newRun=false){
   closeAll();hideMap();testing=false;undoList=[];state=newRun?initial():restore();
   if(newRun)save();
   history.replaceState(null,'',location.pathname);focusScene();render();
+}
+function advanceSetting(){
+  if(!pending(state))return;
+  if(onMap)hideMap();
+  commit(pending(state),nextScene);
 }
 function trigger(a){
   if(blocked(state,a))return;
@@ -123,13 +131,13 @@ function trigger(a){
     return;
   }
   const old=state.id;
-  const same=a.start===a.end;
+  const same=sameScene(state,a);
   const ok=commit(a.label,s=>{
     applyChoice(s,a);
     if(old===19&&a.to===176)s.position=[-12,8];
   });
   if(!ok)return;
-  if(!choices(state).length || same&&state.id!==19 || merchandise[state.id]||offerings(state).length||battles.has(state.id))read();
+  if(!choices(state).length&&!pending(state) || same&&state.id!==19 || merchandise[state.id]||offerings(state).length||battles.has(state.id))read();
   else if(old===state.id)notice('§'+old);
 }
 function sameScroll(d,fn){
@@ -164,14 +172,18 @@ function read(id=state.id,archive=false){
   if(!archive && state.outside)id=19;
   const l=places.get(archive?home.get(id):state.place);
   $('folio').textContent=(archive?'Знания':'Параграф')+' '+id+' · 1991';
-  $('heading').textContent=l.n;
+  $('heading').textContent=archive?setting(atlas,id)?.title||l.n:currentSpace(state).title;
   $('story').textContent=paragraphs[id];
   box.replaceChildren();
   if(!archive){
     const opts=choices(state),combat=battles.has(id)&&!state.ended&&!state.victory&&!state.outside;
     element('p',box,stats(state),'sub');
     if(id===459)element('p',box,'Проверка издания · в §459 напечатан переход к §137. Возможную опечатку можно проверить, открыв §157 через поиск.','sub');
-    if(opts.length){
+    if(pending(state)){
+      buildLoot(box);
+      section(box,'Этап '+(state.phase+1)+' из '+atlas.scenes[id].length);
+      row(box,pending(state),setting(atlas,id,state.phase+1).title,advanceSetting,'action');
+    }else if(opts.length){
       buildLoot(box);buildMarket(box);
       section(box,combat?'Бой · выбор исхода':'Действия');
       if(combat)element('p',box,'Для проверки выберите результат боя или используйте Тень тестера.','sub');
@@ -181,7 +193,7 @@ function read(id=state.id,archive=false){
         let label=state.victory?'Продолжить путь':state.outside?'К развилке за лавкой':a.start===19&&a.to===106?'Выйти из лавки':a.label;
         if(combat && a.to===win[id] && a.label==='Продолжить')label='Победить';
         const price=a.price?' · '+a.price+' мон.':'';
-        const target=a.fail?'Финал':a.start===19&&a.to===106&&!state.outside?'§19 → §106':(a.start===a.end?'Здесь · ':'')+'§'+a.to;
+        const target=a.fail?'Финал':a.start===19&&a.to===106&&!state.outside?'§19 → §106':(sameScene(state,a)?'Здесь · ':'')+'§'+a.to;
         const b=row(box,label+price,reason?reason+' · §'+a.to:target,()=>trigger(a),reason?'':'action');
         b.disabled=!!reason;
       }
@@ -209,12 +221,13 @@ function read(id=state.id,archive=false){
   }
   if(!reader.open)reader.showModal();reader.scrollTop=0;
 }
-function shadowBack(id,place){
+function shadowBack(id,place,origin=0){
   if(onMap)hideMap();
   commit('Тень · вернуться к §'+id,s=>{
+    s.phase=0;s.origin=origin;
     s.id=id;s.place=place;s.position=[0,48];s.ended='';s.outside=false;s.victory=false;
     s.captive=place===68&&id!==135||id===409;
-    s.log.push([id,place,'Тень']);
+    s.log.push([id,place,'Тень',s.origin]);
   });
 }
 function bag(){
@@ -247,15 +260,16 @@ function bag(){
   if(!notes.length)element('p',body,'Здесь сохраняются полученные сведения.','sub');
   for(const n of notes.reverse()){
     const relevant=isRelevant(n);
-    row(body,places.get(home.get(n)).n,'§'+n,()=>read(n,true),relevant?'action':'');
+    row(body,setting(atlas,n)?.title||places.get(home.get(n)).n,'§'+n,()=>read(n,true),relevant?'action':'');
   }
   section(body,'Тень тестера · 0 ячеек');
   const victory=choices(s).find(a=>a.to===win[s.id]&&!a.required);
   if(fight&&victory)row(body,'Победить в бою','§'+victory.to,()=>trigger(victory),'action');
-  const dests=[...new Map(s.log.slice().reverse().filter(([n,k])=>n!==s.id||k!==s.place||s.ended).map(x=>[x.slice(0,2).join('-'),x])).values()];
+  const dests=[...new Map(s.log.map(([n,k,,origin],i)=>[n,k,n===547&&(origin??s.log[i-1]?.[0])===489?489:0])
+    .filter(([n,k])=>n!==s.id||k!==s.place||s.ended).map(x=>[x.join('-'),x])).values()].reverse();
   if(dests.length){
     element('p',body,'Вернуться с текущими вещами. Для восстановления прежнего рюкзака отмените шаг.','sub');
-    for(const [n,k] of dests)row(body,places.get(k).n,'§'+n,()=>shadowBack(n,k));
+    for(const [n,k,from] of dests)row(body,setting(atlas,n,0,from)?.title||places.get(k).n,'§'+n,()=>shadowBack(n,k,from));
   }else element('p',body,'Возврат по пройденному пути и победа в бою.','sub');
   if(testing)row(body,'Изменить инвентарь','Проверка',editBag);
 }
@@ -302,17 +316,20 @@ function editBag(){
 }
 function directory(){
   openPanel('Проверка мира');
-  element('p',body,'Атлас 1.3 · '+atlas.locs.length+' локаций · '+home.size+' параграфов','sub');
+  element('p',body,'Атлас 1.4 · '+atlas.locs.length+' локаций · '+home.size+' параграфов','sub');
   const input=element('input',body);input.type='search';input.placeholder='Номер § или название локации';input.setAttribute('aria-label',input.placeholder);
   const hits=element('div',body);
   input.oninput=()=>{
     hits.replaceChildren();
     const q=input.value.replace('§','').trim().toLowerCase();
     if(!q)return;
-    const matches=atlas.locs.filter(l=>l.ids.includes(+q)||l.n.toLowerCase().includes(q));
+    const matches=atlas.locs.filter(l=>l.ids.includes(+q)||l.n.toLowerCase().includes(q)||l.ids.some(n=>sequenceTitle(atlas,n).toLowerCase().includes(q)));
     if(!matches.length)element('p',hits,'Совпадений нет');
     for(const l of matches){
-      if(l.ids.includes(+q))row(hits,l.n,'Проверить §'+q,()=>resetTrial(+q,l.k),'action');
+      if(l.ids.includes(+q)){
+        row(hits,sequenceTitle(atlas,+q)||l.n,'Проверить §'+q,()=>resetTrial(+q,l.k),'action');
+        if(+q===547)row(hits,setting(atlas,547,0,489).title,'§547 из §489',()=>resetTrial(547,l.k,0,489),'action');
+      }
       else row(hits,l.n,l.ids.length+' §',()=>inspectPlace(l.k));
     }
   };
@@ -338,9 +355,9 @@ function directory(){
   }
   const help=element('details',body);element('summary',help,'Управление и версия');
   element('p',help,'Нажмите на землю для шага, на указатель для перехода. Касание строки открывает полный текст, свайп вправо расширяет строку. Вид перемещается пальцем и масштабируется щипком. Кнопка с компасом возвращает камеру к герою.');
-  element('p',help,'Д. Ю. Браславский · «Подземелья Чёрного замка» · 1991. Прототип проверки атласа 1.3. Исходы боя и удачи выбирает проверяющий.');
+  element('p',help,'Д. Ю. Браславский · «Подземелья Чёрного замка» · 1991. Прототип проверки атласа 1.4. Исходы боя и удачи выбирает проверяющий.');
   element('p',help,'Бирюзовые дороги ведут из текущего параграфа. Красным отмечен пройденный путь. Для дальних переходов показаны только начало и конец. Выбор конкретного действия и проверка предметов происходят в локации.');
-  const jump=element('a',help,'Открыть атлас 1.3 на этом параграфе');jump.href='atlas.html?p='+state.id+'&at='+state.place;jump.target='_blank';jump.rel='noopener';
+  const jump=element('a',help,'Открыть атлас 1.4 на этом параграфе');jump.href='atlas.html?p='+state.id+'&at='+state.place+'&step='+(state.phase+1)+'&from='+state.origin;jump.target='_blank';jump.rel='noopener';
   element('p',help,'');
   const link=element('a',help,'Ранняя проба «Лесной тракт»');link.href='probes/forest-trail/index.html';
 }
@@ -375,7 +392,7 @@ function inspectPlace(k){
   element('p',body,'Выберите событие для отдельной проверки. Основное прохождение сохранится.','sub');
   for(const n of l.ids){
     if(onMap && !allMap && !state.seen.includes(n))continue;
-    row(body,'§'+n+' · '+atlas.events[n],state.id===n&&state.place===k?'Сейчас':'Проверить',()=>resetTrial(n,k));
+    row(body,'§'+n+' · '+(sequenceTitle(atlas,n)||atlas.events[n])+(atlas.scenes[n]?' · '+atlas.events[n]:''),state.id===n&&state.place===k?'Сейчас':'Проверить',()=>resetTrial(n,k));
   }
 }
 const edgeByNumber=new Map(atlas.edges.map(e=>[e.i,e]));
@@ -405,6 +422,8 @@ function fitSheet(){
 }
 function focusMap(){
   const p=places.get(state.place);page=p.p;
+  const spot=sceneAxis(atlas,state.id,state.phase,state.origin);
+  if(spot){camera={x:90*spot[0],y:-90*spot[1],z:.72};$('sheet').value='surface';renderMap();return}
   const key=page==='surface'?'surface':'floor'+page;
   $('sheet').value=key;
   if(state.place===617){$('sheet').value='palace';fitSheet();return}
@@ -433,7 +452,7 @@ function renderMap(){
       edges:atlas.edges.filter(e=>marked.has(e.i)),axes:[],layers:{terrain:false,axes:false,exits:false}};
     const svg=$('mapView');
     svg.setAttribute('viewBox',[x,y,w,h].join(' '));
-    let markup=mapDrawing(data,page,{x,y,w,h},width,state.place,marked,visited,true,'m',state.id);
+    let markup=mapDrawing(data,page,{x,y,w,h},width,state.place,marked,visited,true,'m',state.outside?19:state.id,state.phase,state.origin);
     if(!allMap){
       const fog=new Set();
       for(const [n,k] of state.log){
@@ -486,8 +505,11 @@ function center(){
 $('title').onclick=center;$('center').onclick=center;
 function render(){
   const l=places.get(state.place);
-  $('zone').textContent=(testing?'Проверка · ':'')+(onMap?'Атлас 1.3':l.zone);
-  $('name').textContent=onMap?'Карта мира':state.outside?'У лавки · §19':l.n;
+  const scene=currentSpace(state), count=atlas.steps[state.id]?.length;
+  $('zone').textContent=(testing?'Проверка · ':'')+(onMap?'Атлас 1.4':l.zone)+(count?' · '+(state.phase+1)+'/'+(count+1):'');
+  canvas.setAttribute('aria-label','§'+state.id+' · '+scene.title);
+  canvas.dataset.scene=scene.key;
+  $('name').textContent=onMap&&!atlas.scenes[state.id]?'Карта мира':scene.title;
   const shownId=state.outside?19:state.id;
   $('num').textContent='§ '+shownId;
   $('excerpt').textContent=paragraphs[shownId].replace(/\s+/g,' ');
@@ -502,12 +524,14 @@ function render(){
       if(reason){notice(reason);return}
       const [x,y]=port.point;
       const atActor=port.talk&&(state.place===19&&state.id!==176||!choices(state).length);
-      const target=atActor?state.position:port.talk?[-12,8]:[x,y+30];
-      walkTo(target,()=>port.talk?read():trigger(port.a));
+      const target=atActor||scene.kind==='air'||scene.key==='swamp'?state.position:
+        port.talk?[-12,8]:['threshold','hallLock','cryptLock','deadEnd','landing','lock'].includes(scene.key)?[x,-16]:
+        scene.key==='shore'&&port.a?.to===561?[32,-7]:scene.key==='tavern'&&port.step?[113,-79]:[x,y+30];
+      walkTo(target,()=>port.step?advanceSetting():port.talk?read():trigger(port.a));
     },'pin'+(port.talk?' talk':'')+(reason?' off':''));
     b.innerHTML=icon(reason?'lock':port.talk?'talk':port.point[0]<0?'back':'arrow');
     element('span',b,port.label);
-    b.title=reason|| (port.a?'§'+port.a.to:'Открыть параграф');
+    b.title=reason|| (port.step?port.label:port.a?'§'+port.a.to:'Открыть параграф');
     port.button=b;
   }
   if(onMap)renderMap();
@@ -571,7 +595,14 @@ function release(e){
   else{
     const [x,y]=point(e.clientX,e.clientY);
     const inside=indoors(state);
-    if(state.place===107&&!onPier(x,y))notice('Здесь вода. Идите по настилу');
+    const space=currentSpace(state);
+    if(space.kind==='air')notice('Выберите окно для полёта');
+    else if(space.key==='swamp')read();
+    else if(space.key==='threshold'&&y<.5*x-62)notice('Войдите через открытую дверь');
+    else if(space.key==='shore'&&y<-.18*x-45)notice('К лодке ведёт указатель');
+    else if(['cabinDoor','garden','watchDoor','postDoor','stableDoor','elder'].includes(space.key)&&Math.abs(x-117)+2*Math.abs(y+48)<78)notice('Вход через дверь');
+    else if(inTavern(state)&&!onPier(x,y))notice('Здесь вода. Идите по настилу');
+    else if(['lock','hallLock','cryptLock','deadEnd','landing'].includes(space.key)&&y<-44)notice('Выберите дверь');
     else if(inside&&Math.abs(x)+2*Math.abs(y)>451||Math.hypot(x,y*1.35)>355)notice('Выберите точку ближе к дороге');
     else walkTo([x,y],save);
   }
@@ -602,6 +633,6 @@ window.addEventListener('resize',resize);
 resize();
 const params=new URLSearchParams(location.search);
 const start=Number(params.get('p')||params.get('preview'));
-if(home.has(start))resetTrial(start,places.get(+params.get('at'))?.ids.includes(start)?+params.get('at'):home.get(start));
+if(home.has(start))resetTrial(start,places.get(+params.get('at'))?.ids.includes(start)?+params.get('at'):home.get(start),Number(params.get('step'))-1,Number(params.get('from')));
 else render();
 if(params.get('map')==='1')toggleMap();

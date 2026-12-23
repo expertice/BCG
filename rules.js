@@ -85,7 +85,7 @@ const failure = {24:'Остаться на острове',65:'Не успеть
 const trialItems = [...new Set([...Object.values(loot).flat(),...Object.values(battleLoot).flat(),
   ...Object.keys(merchandise[448]),...Object.keys(provisions),...Object.values(extraNeeds)])].sort((a,b)=>a.localeCompare(b,'ru'));
 function initial(id=1, place=home.get(id)) {
-  const s={id, place, gold:15, water:2, capacity:7, hp:16, sword:'Меч', items:[], magic:{...spells},
+  const s={id, place, version:atlas.version, gold:15, water:2, capacity:7, hp:16, sword:'Меч', items:[], magic:{...spells},
     seen:[], log:[], links:[], claims:[], position:[0,48], captive:false, ended:'', outside:false};
   arrive(s,id,place);
   return s;
@@ -109,10 +109,12 @@ function credit(s,key,value) {
   s.claims.push(key);
 }
 function arrive(s,id,place) {
-  if (s.place!==place) s.position=[0,48];
+  const before=currentSpace(s).key;
+  s.origin=s.log.at(-1)?.[0]||0;s.phase=0;
   s.place=place;
   s.id=id;
   s.outside=false;
+  if(currentSpace(s).key!==before || !s.log.length || s.log.at(-1)[1]!==place)s.position=[0,48];
   s.victory=false;
   s.ended='';
   s.log.push([id,place]);
@@ -135,7 +137,7 @@ function arrive(s,id,place) {
 }
 function heal(s,amount){s.hp=Math.min(20,s.hp+amount)}
 function choices(s) {
-  if (s.ended) return [];
+  if (s.ended || pending(s)) return [];
   const options=[];
   for(const a of pathsFrom.get(s.id)||[]) {
     if (a.start!==s.place || s.outside && a.to!==106 || s.victory && a.to!==win[s.id]) continue;
@@ -161,6 +163,7 @@ function choices(s) {
   return options;
 }
 function blocked(s,a) {
+  if(pending(s))return pending(s);
   if(s.ended || s.id!==a.from || s.place!==a.start) return 'Событие завершено';
   if(a.fail) return '';
   if (a.key==='578-411' && s.seen.includes(411) || a.key==='411-578' && s.seen.includes(578)) return 'Уже попробовано';
@@ -197,7 +200,7 @@ function applyChoice(s,a) {
   arrive(s,a.to,a.end);
 }
 function offerings(s){
-  if (s.captive||s.ended||s.outside) return [];
+  if (s.captive||s.ended||s.outside||s.phase>0) return [];
   return ((s.victory?battleLoot:loot)[s.id]||[]).filter(item=>s.id===471||!s.claims.includes(s.id+'-'+item));
 }
 function take(s,item) {
@@ -226,4 +229,35 @@ function purchase(s,item,eat=false) {
   else if (item==='Полная фляга') s.water=2;
   else if (eat||item==='Молоко'||item==='Рыба') heal(s,provisions[item]);
   else s.items.push(item);
+}
+
+// The phase is stored in the save. Origin distinguishes the two sides of §547.
+function currentSpace(s){
+  if(s.outside)return {title:'У лавки · §19',kind:'outside',key:'shopDoor'};
+  const l=places.get(s.place);
+  return setting(atlas,s.id,s.phase||0,s.origin)||{title:l.n,kind:l.p==='surface'?'outside':'room',key:'at'+l.k};
+}
+function pending(s){return !s.ended&&atlas.steps[s.id]?.[s.phase||0]}
+function nextScene(s){
+  if(!pending(s))throw Error('Этап уже завершён');
+  s.phase=(s.phase||0)+1;
+  s.position=[0,48];
+}
+function sameScene(s,a){
+  return a.start===a.end && currentSpace(s).key===currentSpace({id:a.to,place:a.end,origin:s.id}).key;
+}
+function migrateScene(s){
+  if(!home.has(s.id)||!s.log?.length||!s.magic||!s.claims||!s.items)return null;
+  const anchor=(n,k)=>places.get(k)?.ids.includes(n)?k:home.get(n);
+  const old=s.place;
+  s.place=anchor(s.id,old);
+  s.phase=atlas.scenes[s.id]?.[s.phase]?s.phase:0;
+  s.origin=s.origin??s.log.at(-1)?.[3]??s.log.at(-2)?.[0]??0;
+  if(s.version!==atlas.version){
+    s.position=[0,48];
+    s.log=s.log.map(([n,k,...rest])=>[n,anchor(n,k),...rest]);
+    s.links=s.links.map(([u,v,n,t])=>[anchor(n,u),anchor(t,v),n,t]).filter(([u,v])=>u!==v);
+    s.version=atlas.version;
+  }
+  return s;
 }
