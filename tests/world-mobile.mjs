@@ -201,13 +201,22 @@ try{
 
  // Reference atlas and playable build must agree, including the actual drawn arrows.
  const model=await js("JSON.stringify(atlas)");
- await loadPage('?p=338&map=1');
- await until(()=>js("!!document.querySelector('[data-arrow=\"338-151\"]')"));
- assert.ok(await js("!document.querySelector('[data-arrow=\"432-151\"],[data-arrow=\"35-73\"]')"));
+ const afterMap=async()=>{
+   await until(()=>js("onMap&&!!$('mapView').querySelector('[data-k]')"));
+   await js('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))');
+ };
+ const arrows=()=>js("[...$('mapView').querySelectorAll('[data-arrow]')].map(e=>e.dataset.arrow)");
+ await loadPage('?p=338');await hit('map');await afterMap();
+ assert.deepEqual(await js('[state.id,state.place,allMap,onMap]'),[338,338,true,true]);
+ const outgoing=await arrows();
+ assert.deepEqual(outgoing.filter(s=>s.startsWith('338-')).sort(),['338-151','338-462']);
+ assert.ok(!outgoing.includes('432-151')&&!outgoing.includes('35-73'));
  await js("toggleMap();trigger(choices(state).find(a=>a.to===151));toggleMap()");
  await until(()=>js("onMap&&state.id===151&&travelled().size===1"));
- await hit('fog');await until(()=>js("!allMap&&!!document.querySelector('[data-arrow=\"338-151\"]')&&!document.querySelector('[data-k=\"432\"]')"));
- await loadPage('?p=609&map=1');
+ await hit('fog');await until(()=>js("!allMap"));await afterMap();
+ assert.deepEqual(await arrows(),['338-151']);
+ assert.ok(await js("!document.querySelector('[data-k=\"432\"]')"));
+ await loadPage('?p=609');await hit('map');await afterMap();
  await until(()=>js("onMap&&$('sheet').value==='palace'&&!!document.querySelector('[data-k=\"617\"]')"));
  await cmd('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
  const openAtlas=async query=>{
@@ -216,7 +225,7 @@ try{
    await js("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
  };
  await openAtlas('?p=338&to=151');
- assert.equal(await js("JSON.stringify({...D,layers:undefined})=== "+JSON.stringify(model)),true);
+ assert.ok(await js('JSON.stringify({...D,layers:undefined})')===model,'standalone atlas and game differ');
  assert.deepEqual(await js("[para,node,marked.size,!!svg.querySelector('[data-arrow=\"338-151\"]')]"),[151,151,1,true]);
  assert.ok(await js("[151,338].every(k=>{const [x,y]=xy(k);return x>box.x&&x<box.x+box.w&&y>box.y&&y<box.y+box.h})"));
  assert.ok(await js("D.edges.every(e=>e.dir.every(d=>D.actions.some(a=>a[5]==='путь'&&a[2]===(d===1?e.a:e.b)&&a[3]===(d===1?e.b:e.a))))"));
