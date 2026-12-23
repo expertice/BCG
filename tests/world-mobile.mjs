@@ -150,7 +150,10 @@ try{
  await hit('undo');await until(()=>js('state.id===534'));assert.deepEqual(await js('state.items'),['Белая стрела']);
  await js("resume()");assert.deepEqual(await js('[state.id,testing]'),[86,false]);
  await loadPage('?p=19');
- await js("function advance(to){trigger(choices(state).find(a=>a.to===to))}advance(176);commit('Банан',s=>purchase(s,'Банан'),read);advance(213);advance(18);advance(327);advance(443);advance(106)");
+ await js("function advance(to){trigger(choices(state).find(a=>a.to===to))}advance(176);const byMerchant=state.position.slice();commit('Банан',s=>purchase(s,'Банан'),read);advance(213);advance(18);advance(327);advance(443)");
+ assert.deepEqual(await js('state.position'),await js('byMerchant'));
+ assert.ok(await js("onPier(-12,8)&&onPier(0,48)&&!onPier(-250,0)"));
+ await js("advance(106)");
  assert.deepEqual(await js("[state.place,state.outside,state.items,state.gold,choices(state).map(a=>a.to),$('num').textContent]"),[19,true,['Банан'],6,[106],'§ 19']);
  await js("advance(106);bag()");assert.deepEqual(await js("[state.id,state.place,state.links.length,body.querySelector('.action em').textContent]"),[106,185,1,'§443']);
  await js("body.querySelector('.action').click()");assert.ok(await js("reader.open&&$('story').textContent===paragraphs[443]"));

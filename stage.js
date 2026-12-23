@@ -170,7 +170,7 @@ function getPorts(){
   ];
   if(insideShop){
     const exit=actions.find(a=>a.to===106);
-    if(!exit||actions.length>1)switches.push({point:[-94,-50],label:merchandise[id]?'Товары и беседа':'Торговец',talk:true});
+    if(!exit||actions.length>1)switches.push({point:[-66,-105],label:merchandise[id]?'Товары и беседа':'Торговец',talk:true});
     if(exit)switches.push({point:[124,0],label:'Выйти',a:exit});
     return switches;
   }
@@ -189,7 +189,7 @@ function getPorts(){
     if(id===107) label='Водяной';
     if(id===319||id===190) label='У ворот';
     if(id===122) label='Пройти';
-    switches.push({point:[-80,-54],label,talk:true});
+    switches.push({point:offerings(state).length?[18,-91]:[-66,-105],label,talk:true});
     if(!battles.has(id)){
       const path=actions.find(a=>a.start!==a.end&&!a.required&&!a.spell&&/уйти|мимо|дальше|пройти|дорог|покинуть|вернуть/i.test(a.label));
       if(path)switches.push({point:[130,-93],label:path.label,a:path});
@@ -200,6 +200,13 @@ function getPorts(){
   const points=spread(sorted.length);
   sorted.forEach((p,i)=>{p.point=points[i]});
   return sorted;
+}
+function onPier(x,y){
+  // Test in the same projected coordinates as the timber platform and both bridges.
+  if(Math.abs(x-17)+2*Math.abs(y+13)<140)return true;
+  for(let i=8;i>=-5;i--)if(Math.abs(x-i*21)+2*Math.abs(y+i*10+32)<48)return true;
+  for(let i=0;i<8;i++)if(Math.abs(x-i*24+8)+2*Math.abs(y-i*12-69)<44)return true;
+  return false;
 }
 function indoors(s){
   const k=s.place;

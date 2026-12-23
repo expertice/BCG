@@ -123,7 +123,10 @@ function trigger(a){
   }
   const old=state.id;
   const same=a.start===a.end;
-  const ok=commit(a.label,s=>applyChoice(s,a));
+  const ok=commit(a.label,s=>{
+    applyChoice(s,a);
+    if(old===19&&a.to===176)s.position=[-12,8];
+  });
   if(!ok)return;
   if(!choices(state).length || same&&state.id!==19 || merchandise[state.id]||offerings(state).length||battles.has(state.id))read();
   else if(old===state.id)notice('§'+old);
@@ -481,8 +484,8 @@ function render(){
     const b=button($('pins'),'',()=>{
       if(reason){notice(reason);return}
       const [x,y]=port.point;
-      const atActor=port.talk&&state.place===19&&state.id!==176;
-      const target=atActor?state.position:[x,y+30];
+      const atActor=port.talk&&(state.place===19&&state.id!==176||!choices(state).length);
+      const target=atActor?state.position:port.talk?[-12,8]:[x,y+30];
       walkTo(target,()=>port.talk?read():trigger(port.a));
     },'pin'+(port.talk?' talk':'')+(reason?' off':''));
     b.innerHTML=icon(reason?'lock':port.talk?'talk':port.point[0]<0?'back':'arrow');
@@ -551,7 +554,8 @@ function release(e){
   else{
     const [x,y]=point(e.clientX,e.clientY);
     const inside=indoors(state);
-    if(inside&&Math.abs(x)+2*Math.abs(y)>451||Math.hypot(x,y*1.35)>355)notice('Выберите точку ближе к дороге');
+    if(state.place===107&&!onPier(x,y))notice('Здесь вода. Идите по настилу');
+    else if(inside&&Math.abs(x)+2*Math.abs(y)>451||Math.hypot(x,y*1.35)>355)notice('Выберите точку ближе к дороге');
     else walkTo([x,y],save);
   }
 }
